@@ -16,10 +16,15 @@ export function Voices({ products }: { products: Product[] }) {
 
   return (
     <section className="voices" aria-labelledby="voices-title">
-      <h2 id="voices-title">From people who moved in</h2>
-      {talkedAbout.map((product) => (
-        <Voice key={product.id} product={product} />
-      ))}
+      <div className="home-intro">
+        <h2 id="voices-title">From people who moved in</h2>
+        <p>Customers can review every product. These are the ones people wrote about most.</p>
+      </div>
+      <div className="voices__cards">
+        {talkedAbout.map((product) => (
+          <Voice key={product.id} product={product} />
+        ))}
+      </div>
     </section>
   )
 }

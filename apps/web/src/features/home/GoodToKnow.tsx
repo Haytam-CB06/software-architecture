@@ -1,5 +1,6 @@
 import type { Product } from '../../api/products'
 import { ProductCard } from '../../components/ProductCard'
+import { byPhoto } from '../../lib/shelves'
 
 /** What is different about a room here, and the thing that solves it. */
 const FACTS = [
@@ -22,14 +23,17 @@ const FACTS = [
 
 export function GoodToKnow({ products }: { products: Product[] }) {
   const facts = FACTS.flatMap((fact) => {
-    const product = products.find((p) => p.image_url?.includes(`/${fact.photo}.`))
+    const product = byPhoto(products, fact.photo)
     return product ? [{ ...fact, product }] : []
   })
   if (facts.length === 0) return null
 
   return (
     <section className="facts" aria-labelledby="facts-title">
-      <h2 id="facts-title">Good to know before you land</h2>
+      <div className="home-intro">
+        <h2 id="facts-title">Good to know before you land</h2>
+        <p>Three things about living here that surprise almost everybody, and what to pack against them.</p>
+      </div>
       {facts.map(({ title, text, product }, index) => (
         <div key={title} className={index === 0 ? 'fact fact--lead' : 'fact'}>
           <div className="fact__text">

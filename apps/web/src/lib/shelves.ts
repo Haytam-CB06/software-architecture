@@ -19,3 +19,7 @@ export function toShelves(products: Product[]): Shelf[] {
 }
 
 export const shelfPath = (name: string) => `/shop?category=${encodeURIComponent(name)}`
+
+/** Finds a demo product by the name of its photo, because its number may change. */
+export const byPhoto = (products: Product[], photo: string) =>
+  products.find((product) => product.image_url?.includes(`/${photo}.`))

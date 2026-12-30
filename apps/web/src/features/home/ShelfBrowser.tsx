@@ -16,7 +16,10 @@ export function ShelfBrowser({ shelves }: { shelves: Shelf[] }) {
 
   return (
     <section className="shelves" aria-labelledby="shelves-title">
-      <h2 id="shelves-title">Everything, shelf by shelf</h2>
+      <div className="home-intro">
+        <h2 id="shelves-title">Everything, shelf by shelf</h2>
+        <p>Choose a shelf and look through it here. The plus puts a thing straight into your basket.</p>
+      </div>
       <div className="shelves__names" role="group" aria-label="Choose a shelf">
         {shelves.map(({ name, products }) => (
           <button key={name} type="button" aria-pressed={name === shelf.name} onClick={() => setOpen(name)}>

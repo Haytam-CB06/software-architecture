@@ -11,7 +11,10 @@ export function SmallChange({ products }: { products: Product[] }) {
 
   return (
     <section className="small-change" aria-labelledby="small-change-title">
-      <h2 id="small-change-title">Under {lira(LIMIT)}</h2>
+      <div>
+        <h2 id="small-change-title">Under {lira(LIMIT)}</h2>
+        <p>The small things you only notice when they are missing.</p>
+      </div>
       <ul>
         {cheap.map((product) => (
           <li key={product.id}>
