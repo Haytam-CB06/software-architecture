@@ -4,7 +4,7 @@ from itertools import count
 
 from . import search
 from .database import Base, SessionLocal, engine
-from .demo_products import REVIEWS, SHELVES
+from .demo_products import FULL_PHOTOS, REVIEWS, SHELVES
 from .models import Product, ProductReview
 
 
@@ -20,7 +20,7 @@ def demo_products() -> list[Product]:
                 category=category,
                 price=price,
                 stock=int(stock),
-                image_url=f"/products/{photo}.webp",
+                image_url=f"/products/{photo}.{'jpg' if photo in FULL_PHOTOS else 'webp'}",
             )
             product.reviews = [
                 ProductReview(

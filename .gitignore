@@ -103,3 +103,6 @@ scripts/generate_presentation.py
 plans/
 *.plan.md
 docs/private/
+
+# Left behind by the catalog tests
+services/catalog/test.db

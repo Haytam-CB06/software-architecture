@@ -1,0 +1,444 @@
+.home-wait {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 16px;
+  width: var(--page);
+  min-height: 60vh;
+  margin: 0 auto;
+}
+
+/* 1. The move-in list */
+.movein {
+  display: grid;
+  grid-template: auto 1fr auto / minmax(0, 1.22fr) minmax(0, 1fr);
+  grid-template-areas: 'title room' 'list room' 'total room';
+  gap: 0 clamp(32px, 4vw, 72px);
+  width: var(--page);
+  margin: clamp(8px, 1.6vw, 24px) auto 0;
+}
+.movein__title {
+  grid-area: title;
+}
+.movein__title p {
+  max-width: 36ch;
+  margin-top: 18px;
+  font-size: clamp(18px, 1.45vw, 21px);
+  line-height: 1.4;
+}
+.movein h1 {
+  max-width: 12ch;
+  font-size: clamp(42px, 5.7vw, 84px);
+  line-height: 0.96;
+  letter-spacing: -0.04em;
+}
+.movein__list {
+  grid-area: list;
+  align-self: end;
+  margin-top: clamp(24px, 3vw, 44px);
+}
+.movein__row {
+  display: grid;
+  grid-template-columns: minmax(104px, 0.8fr) repeat(3, minmax(0, 1fr));
+  gap: 0 16px;
+  align-items: start;
+  padding: 7px 0;
+}
+.movein__row h2 {
+  padding-top: 5px;
+  font-size: 1.3rem;
+  letter-spacing: -0.02em;
+}
+.movein__row h2 a {
+  text-decoration: none;
+}
+.movein__row h2 a:hover {
+  text-decoration: underline;
+}
+.tick {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 0 10px;
+  min-height: 48px;
+  align-content: start;
+  cursor: pointer;
+}
+.tick input {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: 1px 0 0;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  background: #fff;
+  cursor: pointer;
+}
+.tick input::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  background: #fff;
+  clip-path: polygon(12% 48%, 0 62%, 38% 98%, 100% 18%, 86% 6%, 36% 70%);
+  transform: scale(0);
+}
+.tick input:checked {
+  background: var(--ink);
+}
+.tick input:checked::before {
+  transform: none;
+}
+.tick:hover .tick__name {
+  text-decoration: underline;
+}
+.tick__name {
+  font-weight: 550;
+  line-height: 1.3;
+}
+.tick__price {
+  grid-column: 2;
+  color: var(--ink-soft);
+  font-size: 16px;
+  font-stretch: 80%;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.movein__room {
+  grid-area: room;
+  display: grid;
+  grid-auto-flow: dense;
+  gap: 6px;
+  height: clamp(520px, 78vh, 740px);
+  background: var(--leaf);
+}
+.movein__thing {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.movein__thing a {
+  display: block;
+  height: 100%;
+}
+.movein__thing .price-tag {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+}
+.movein__empty {
+  place-self: center;
+  color: var(--ink-soft);
+}
+.movein__total {
+  grid-area: total;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 2px solid var(--ink);
+}
+.movein__total strong {
+  margin-right: 0.2em;
+  font-size: 34px;
+  font-stretch: 78%;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* 2. Good to know */
+.facts,
+.shelves,
+.voices {
+  width: var(--page);
+  margin: clamp(80px, 10vw, 152px) auto 0;
+}
+.facts {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: clamp(32px, 4vw, 56px) clamp(32px, 6vw, 96px);
+}
+.facts > h2 {
+  grid-column: 1 / -1;
+  max-width: 14ch;
+}
+.fact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(150px, 0.72fr);
+  gap: 24px;
+  align-items: start;
+}
+.fact--lead {
+  grid-row: span 2;
+  grid-template-columns: 1fr;
+  align-content: start;
+}
+.fact--lead .product__picture {
+  aspect-ratio: 4 / 3;
+}
+.fact__text h3 {
+  font-size: clamp(22px, 2vw, 28px);
+  font-stretch: 110%;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+}
+.fact__text p {
+  max-width: 42ch;
+  margin-top: 10px;
+}
+
+/* 3. The bicycle, standing on the flat ground of the next section */
+.bicycle {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  margin-top: clamp(80px, 10vw, 152px);
+  padding-top: clamp(24px, 3vw, 48px);
+  background: linear-gradient(var(--leaf) 0 0) top / 100% calc(100% - var(--ground)) no-repeat var(--ink);
+  --ground: clamp(120px, 13vw, 190px);
+}
+.bicycle .photo {
+  width: min(92vw, 1080px);
+  height: auto;
+  margin-bottom: -1.2%;
+  padding: 0;
+  background: none;
+}
+.bicycle__text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 32px;
+  width: var(--page);
+  min-height: var(--ground);
+  color: #fff;
+}
+.bicycle h2 {
+  font-size: clamp(38px, 6vw, 92px);
+  letter-spacing: -0.04em;
+}
+.bicycle p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.bicycle a {
+  color: inherit;
+}
+
+/* 4. Shelves */
+.shelves__names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin-top: 28px;
+}
+.shelves__names button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--ink-soft);
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+.shelves__names button span {
+  font-stretch: 80%;
+}
+.shelves__names button:hover {
+  color: var(--ink);
+}
+.shelves__names button[aria-pressed='true'] {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.shelves__products {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(24px, 3vw, 44px) var(--gap);
+  margin-top: 28px;
+}
+.shelves__products .product--large {
+  grid-area: span 2 / span 2;
+  grid-template-rows: 1fr auto;
+}
+.shelves__products .product--large .product__picture {
+  aspect-ratio: auto;
+  height: 100%;
+}
+.more {
+  display: inline-block;
+  margin-top: 32px;
+  padding: 10px 0;
+  font-weight: 600;
+}
+
+/* 5. Cheap things, as a price list */
+.small-change {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: 24px clamp(32px, 6vw, 96px);
+  width: var(--page);
+  margin: clamp(80px, 10vw, 152px) auto 0;
+}
+.small-change ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.small-change a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0.3em 0;
+  font-size: clamp(22px, 2.7vw, 38px);
+  font-weight: 550;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  text-decoration: none;
+}
+.small-change a:hover span {
+  text-decoration: underline;
+}
+.small-change strong {
+  font-stretch: 78%;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 6. Reviews */
+.voice {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  gap: 6px clamp(20px, 3vw, 44px);
+  margin-top: 40px;
+}
+.voice .photo {
+  grid-row: span 2;
+  height: 132px;
+}
+.voice:nth-of-type(2) {
+  margin-left: clamp(0px, 14vw, 220px);
+}
+.voice blockquote {
+  align-self: end;
+  max-width: 30ch;
+  font-size: clamp(22px, 2.5vw, 36px);
+  font-weight: 550;
+  letter-spacing: -0.02em;
+  line-height: 1.18;
+}
+.voice figcaption {
+  color: var(--ink-soft);
+}
+
+@media (max-width: 1023px) {
+  .movein {
+    grid-template: auto auto auto auto / 1fr;
+    grid-template-areas: 'title' 'room' 'list' 'total';
+  }
+  .movein h1 {
+    max-width: none;
+  }
+  .movein__room {
+    height: clamp(264px, 46vw, 420px);
+    margin-top: 20px;
+  }
+  .movein__total {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 12px var(--gutter);
+    background: #fff;
+  }
+  .shelves__products {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .facts {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 719px) {
+  .movein__row {
+    grid-template-columns: 1fr;
+    padding: 14px 0 6px;
+  }
+  .tick {
+    grid-template-columns: 24px 1fr auto;
+    align-content: center;
+    min-height: 44px;
+  }
+  .tick__price {
+    grid-column: 3;
+    align-self: center;
+    font-size: 18px;
+  }
+  /* Small tiles: the thing moves aside for its price. */
+  .movein__thing .photo[src$='.webp'] {
+    padding: 8px 10px;
+    object-position: 82% 50%;
+  }
+  .movein__thing:first-child .photo[src$='.webp'] {
+    padding: 14px 12px;
+    object-position: 60% 50%;
+  }
+  .movein__thing .price-tag--small {
+    font-size: 17px;
+  }
+  /* With many small tiles the prices would cover the things. They are in the list below. */
+  .movein__room--crowded .price-tag--small {
+    display: none;
+  }
+  .movein__room--crowded .movein__thing:not(:first-child) .photo[src$='.webp'] {
+    object-position: center;
+  }
+  .movein__title p {
+    margin-top: 10px;
+    font-size: 17px;
+  }
+  .small-change {
+    grid-template-columns: 1fr;
+  }
+  .movein__total .button {
+    padding: 0 20px;
+  }
+  .movein__total strong {
+    display: block;
+    font-size: 28px;
+  }
+  .facts {
+    grid-template-columns: 1fr;
+  }
+  .shelves__products {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .shelves__products .product--large .product__picture {
+    aspect-ratio: 4 / 3;
+  }
+  .shelves__names {
+    gap: 4px 20px;
+  }
+  .voice {
+    grid-template-columns: 84px minmax(0, 1fr);
+  }
+  .voice .photo {
+    height: 84px;
+  }
+  .voice:nth-of-type(2) {
+    margin-left: 0;
+  }
+  .bicycle {
+    --ground: 148px;
+  }
+  .bicycle__text {
+    align-content: center;
+  }
+}
