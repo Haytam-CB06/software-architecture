@@ -35,6 +35,11 @@ export function Header() {
         />
       </form>
       <nav className="header__links" aria-label="Your things">
+        {user?.role === 'admin' && (
+          <Link to="/admin">
+            <span>Admin</span>
+          </Link>
+        )}
         <Link to={user ? '/account' : '/sign-in'}>
           <User aria-hidden="true" />
           <span>{user ? user.name.split(' ')[0] : 'Sign in'}</span>

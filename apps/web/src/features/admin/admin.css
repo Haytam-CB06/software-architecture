@@ -1,0 +1,243 @@
+.admin {
+  display: grid;
+  grid-template-columns: 208px minmax(0, 1fr);
+  min-height: 100vh;
+  font-size: 16px;
+}
+.admin__side {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  height: 100vh;
+  padding: 24px;
+  background: var(--leaf);
+}
+.admin__side nav {
+  display: grid;
+  margin-bottom: auto;
+}
+.admin__side nav a {
+  padding: 9px 12px;
+  margin-inline: -12px;
+  border-radius: 4px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.admin__side nav a:hover {
+  text-decoration: underline;
+}
+.admin__side nav a.active {
+  background: var(--ink);
+  color: #fff;
+}
+.admin__main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  align-content: start;
+  max-width: 1280px;
+  padding: 24px clamp(16px, 3vw, 48px) 64px;
+}
+.admin h1 {
+  font-size: 32px;
+}
+.admin h2 {
+  margin-bottom: 12px;
+  font-size: 20px;
+}
+.admin__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.admin__two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px 48px;
+}
+.admin :is(input, select, textarea, .button) {
+  min-height: 40px;
+}
+.admin .button {
+  padding: 0 16px;
+}
+.admin__search,
+.admin__pages,
+.inline,
+div.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+.admin__form {
+  width: min(100%, 460px);
+}
+td .link + .link {
+  margin-left: 14px;
+}
+.inline {
+  flex-wrap: nowrap;
+}
+.inline input {
+  width: 160px;
+}
+.admin .wordmark {
+  font-size: 24px;
+  white-space: nowrap;
+}
+
+.figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 56px;
+  margin: 0;
+}
+.figures dt {
+  color: var(--ink-soft);
+}
+.figures dd {
+  margin: 0;
+  font-size: 34px;
+  font-stretch: 84%;
+  font-weight: 750;
+  line-height: 1.15;
+}
+
+.table {
+  overflow-x: auto;
+}
+.admin table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.admin :is(th, td) {
+  padding: 9px 16px 9px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.admin th {
+  border-color: var(--ink);
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 600;
+}
+.admin td.wide {
+  min-width: 220px;
+  white-space: normal;
+}
+.admin td small {
+  display: block;
+  color: var(--ink-soft);
+}
+.table__photo {
+  display: block;
+  width: 44px;
+  height: 44px;
+}
+.services {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.services strong {
+  text-transform: capitalize;
+}
+
+/* The chart: one bar per day */
+.chart {
+  display: grid;
+  gap: 8px;
+}
+.chart__value {
+  min-height: 1.6em;
+  color: var(--ink-soft);
+}
+.chart__value strong {
+  color: var(--ink);
+}
+.chart__plot {
+  position: relative;
+  display: flex;
+  height: 220px;
+  margin-top: 16px;
+  border-bottom: 1px solid var(--ink);
+}
+.chart__line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.4;
+  pointer-events: none;
+}
+.chart__day {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+  height: 100%;
+}
+.chart__day i {
+  width: calc(100% - 2px);
+  max-width: 24px;
+  border-radius: 4px 4px 0 0;
+  background: var(--ink);
+}
+.chart__day.is-pointed {
+  background: var(--leaf);
+}
+.chart__days {
+  display: flex;
+  justify-content: space-between;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+.chart summary {
+  padding: 8px 0;
+  cursor: pointer;
+}
+
+@media (max-width: 900px) {
+  .admin {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .admin__side {
+    position: static;
+    height: auto;
+    gap: 12px;
+    padding: 16px;
+  }
+  .admin__side nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+  }
+  .admin__side nav a {
+    margin: 0;
+    padding: 8px 0;
+  }
+  .admin__side nav a.active {
+    background: none;
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.35em;
+  }
+  .admin__two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

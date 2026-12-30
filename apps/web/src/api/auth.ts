@@ -9,6 +9,9 @@ export interface AuthUser {
   wishlistProductIds?: number[]
 }
 
+/** /login answers with "id", /me with MongoDB's own "_id". */
+const toUser = (data: AuthUser & { _id?: string }): AuthUser => ({ ...data, id: data.id ?? data._id })
+
 export async function registerRequest(data: { name: string; email: string; password: string }) {
   await axios.post(`/api/auth/register`, data, {
     headers: { 'Content-Type': 'application/json' },
@@ -26,7 +29,7 @@ export async function fetchMeRequest(token: string) {
   const res = await axios.get(`/api/auth/me`, {
     headers: { Authorization: `Bearer ${token}` },
   })
-  return res.data as AuthUser
+  return toUser(res.data)
 }
 
 export async function updateProfileRequest(
@@ -36,6 +39,5 @@ export async function updateProfileRequest(
   const res = await axios.patch(`/api/auth/me`, data, {
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
   })
-  return res.data as AuthUser
+  return toUser(res.data)
 }
-

@@ -91,18 +91,6 @@ export async function adminDeleteReview(reviewId: number, token: string | null):
   await axios.delete(`/api/products/reviews/${reviewId}`, { headers: authHeader(token) })
 }
 
-export async function adminUpdateReview(
-  productId: number,
-  reviewId: number,
-  payload: { author_name: string; rating: number; comment?: string | null },
-  token: string | null
-): Promise<ProductReview> {
-  const res = await axios.put(`/api/products/${productId}/reviews/${reviewId}/admin`, payload, {
-    headers: { 'Content-Type': 'application/json', ...authHeader(token) },
-  })
-  return res.data as ProductReview
-}
-
 export async function adminListPromotions(token: string | null): Promise<PromotionRule[]> {
   const res = await axios.get(`/api/orders/promotions`, { headers: authHeader(token) })
   const raw = Array.isArray(res.data) ? (res.data as PromotionRule[]) : []
@@ -157,8 +145,8 @@ export async function adminUpdateShipment(
 }
 
 export async function adminOpsOverview(token: string | null): Promise<{
-  gateway?: string
-  services?: { user?: string; product?: string; order?: string }
+  gateway: string
+  services: Record<string, 'up' | 'down'>
 }> {
   const res = await axios.get(`/api/admin/ops/overview`, { headers: authHeader(token) })
   return res.data

@@ -1,0 +1,77 @@
+.sign-in {
+  width: min(100%, 420px);
+}
+.account {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 32px clamp(32px, 5vw, 80px);
+  align-items: start;
+}
+.account h1 {
+  margin-bottom: 28px;
+}
+.account__nav {
+  display: grid;
+  justify-items: start;
+}
+.account__nav a,
+.account__nav button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--ink-soft);
+  font-size: 1.15rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.account__nav a:hover,
+.account__nav a.active {
+  color: var(--ink);
+}
+.account__nav a.active {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.35em;
+}
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rows a {
+  display: grid;
+  grid-template-columns: minmax(90px, 1fr) repeat(3, minmax(0, 1.2fr)) auto;
+  gap: 4px 20px;
+  padding: 16px 12px;
+  margin-inline: -12px;
+  text-decoration: none;
+}
+.rows a:hover {
+  background: var(--leaf);
+}
+.rows__wide {
+  grid-column: span 3;
+}
+.product-grid--narrow {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 860px) {
+  .account {
+    grid-template-columns: 1fr;
+  }
+  .account__nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 22px;
+  }
+  .rows a {
+    grid-template-columns: 1fr auto;
+  }
+  .rows__wide {
+    grid-column: 1 / -1;
+  }
+  .product-grid--narrow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

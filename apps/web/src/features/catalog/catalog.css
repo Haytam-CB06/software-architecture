@@ -1,0 +1,134 @@
+.shelf-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  margin-top: 20px;
+}
+.shelf-links a {
+  padding: 8px 0;
+  border-bottom: 3px solid transparent;
+  color: var(--ink-soft);
+  font-size: 1.15rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.shelf-links a:hover,
+.shelf-links a[aria-current] {
+  color: var(--ink);
+}
+.shelf-links a[aria-current] {
+  border-color: var(--ink);
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 28px;
+  margin: 20px 0 32px;
+}
+.filters label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.filters p {
+  margin-left: auto;
+  color: var(--ink-soft);
+}
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(24px, 3vw, 44px) var(--gap);
+}
+.product-grid[aria-busy='true'] {
+  opacity: 0.55;
+}
+h2 + .product-grid {
+  margin-top: 28px;
+}
+
+/* One product */
+.item {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 24px clamp(32px, 5vw, 80px);
+  align-items: start;
+}
+.item__photo {
+  height: min(72vh, 680px);
+}
+.item__text {
+  display: grid;
+  gap: 18px;
+  justify-items: start;
+}
+.item__text h1 {
+  font-size: clamp(32px, 3.6vw, 52px);
+}
+.item__text > p {
+  max-width: 44ch;
+  font-size: 1.1rem;
+}
+.item__text .item__stock {
+  color: var(--ink-soft);
+  font-size: 1rem;
+}
+.item__buy {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.reviews {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: 32px clamp(32px, 6vw, 96px);
+}
+.reviews > div {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+}
+.reviews ul {
+  display: grid;
+  gap: 32px;
+  align-content: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.reviews li > p:not(.reviews__head) {
+  max-width: 46ch;
+  margin: 4px 0;
+  font-size: 1.25rem;
+  line-height: 1.4;
+}
+.reviews__head {
+  color: var(--ink-soft);
+}
+.reviews__head strong {
+  margin-right: 6px;
+  color: var(--ink);
+}
+
+@media (max-width: 1023px) {
+  .product-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 719px) {
+  .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .item,
+  .reviews {
+    grid-template-columns: 1fr;
+  }
+  .item__photo {
+    height: 92vw;
+  }
+  .shelf-links {
+    gap: 0 20px;
+  }
+}

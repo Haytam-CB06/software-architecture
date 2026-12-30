@@ -49,10 +49,10 @@ export interface ProductReview {
 
 function getReviewVoterKey(): string {
   if (typeof window === 'undefined') return 'server'
-  const existing = window.localStorage.getItem('multishop.reviewVoterKey')
+  const existing = window.localStorage.getItem('reviewVoterKey')
   if (existing && existing.trim()) return existing
   const generated = `voter-${Date.now()}-${Math.random().toString(16).slice(2)}`
-  window.localStorage.setItem('multishop.reviewVoterKey', generated)
+  window.localStorage.setItem('reviewVoterKey', generated)
   return generated
 }
 

@@ -1,4 +1,5 @@
 import { NextFunction, Response } from 'express';
+import { config } from './config';
 import { sendUpstream } from './lib/proxy';
 import { callService } from './lib/upstream';
 import { AuthRequest } from './middleware/auth';
@@ -77,6 +78,7 @@ export async function placeOrder(req: AuthRequest, res: Response, next: NextFunc
       const order = await callService('orders', {
         method: 'post',
         url: '/api/orders',
+        timeout: config.orderTimeoutMs,
         data: {
           userId,
           items: priced,

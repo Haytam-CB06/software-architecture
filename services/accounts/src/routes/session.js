@@ -52,9 +52,9 @@ router.post('/login', async (req, res) => {
   const user = await User.findOne({ email });
   // Same answer for "no such user" and "wrong password", so nobody can test which emails exist.
   if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
-    return res.status(401).json({ message: 'Invalid credentials' });
+    return res.status(401).json({ message: 'Wrong email or password' });
   }
-  if (!user.isActive) return res.status(403).json({ message: 'Account is deactivated' });
+  if (!user.isActive) return res.status(403).json({ message: 'This account is switched off' });
 
   const secret = process.env.JWT_SECRET;
   if (!secret) return res.status(500).json({ message: 'JWT secret not configured' });

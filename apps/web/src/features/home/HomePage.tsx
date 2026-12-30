@@ -1,5 +1,3 @@
-import { Footer } from '../../components/Footer'
-import { Header } from '../../components/Header'
 import { useAllProducts } from '../../hooks/useProducts'
 import { toShelves } from '../../lib/shelves'
 import { BicycleBreak } from './BicycleBreak'
@@ -15,8 +13,6 @@ export function HomePage() {
 
   return (
     <>
-      <Header />
-      <main id="content">
         {products ? (
           <>
             <MoveInList shelves={toShelves(products)} />
@@ -40,8 +36,6 @@ export function HomePage() {
             )}
           </div>
         )}
-      </main>
-      <Footer />
     </>
   )
 }

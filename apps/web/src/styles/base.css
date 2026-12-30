@@ -345,3 +345,145 @@ svg {
     transform: scale(1.03);
   }
 }
+
+/* Pages, forms and small parts used by every screen except the first page */
+.page {
+  width: var(--page);
+  margin: clamp(16px, 3vw, 44px) auto 0;
+}
+.page + .page {
+  margin-top: clamp(64px, 8vw, 120px);
+}
+.page h1 {
+  font-size: clamp(36px, 4.6vw, 68px);
+  letter-spacing: -0.035em;
+}
+.page--short {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 20px;
+  min-height: 52vh;
+}
+.status {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: 16px;
+  width: var(--page);
+  min-height: 40vh;
+  margin: 0 auto;
+}
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+}
+a.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+a.button:hover {
+  background: var(--tag-dark);
+}
+.button--quiet,
+a.button--quiet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 20px;
+  border: 1.5px solid var(--ink);
+  background: #fff;
+  color: var(--ink);
+}
+.button--quiet:hover:enabled {
+  background: var(--leaf);
+}
+.link {
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.link:disabled {
+  text-decoration: none;
+}
+.hint {
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+.problem {
+  color: #a32508;
+  font-weight: 600;
+}
+.form {
+  display: grid;
+  gap: 18px;
+}
+.form label {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+.form .hint {
+  font-weight: 400;
+}
+input:not([type='checkbox'], [type='search']),
+select,
+textarea {
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-weight: 400;
+}
+.form :is(input, select, textarea) {
+  width: 100%;
+}
+textarea {
+  resize: vertical;
+}
+::placeholder {
+  color: var(--ink-soft);
+  opacity: 1;
+}
+input[type='checkbox'] {
+  accent-color: var(--ink);
+}
+.filters input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+}
+.quantity {
+  display: inline-grid;
+  grid-template-columns: 44px 40px 44px;
+  align-items: center;
+  height: 52px;
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  font-weight: 650;
+  text-align: center;
+}
+.quantity button {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  border: 0;
+  background: none;
+}
+.quantity button:hover:enabled {
+  background: var(--leaf);
+}
+.quantity button:disabled {
+  color: var(--line);
+}
