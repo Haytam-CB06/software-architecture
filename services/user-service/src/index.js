@@ -1,13 +1,16 @@
+const dotenv = require('dotenv');
+
+// Load .env first: modules below (e.g. the order-events consumer) read
+// process.env when they are required.
+dotenv.config();
+
 const express = require('express');
 const cors = require('cors');
-const dotenv = require('dotenv');
 const mongoose = require('mongoose');
 const crypto = require('crypto');
 
 const authRoutes = require('./routes/auth.routes');
 const orderEventConsumer = require('./events/orderEventConsumer');
-
-dotenv.config();
 
 const app = express();
 

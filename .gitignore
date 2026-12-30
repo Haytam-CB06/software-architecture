@@ -94,3 +94,12 @@ scripts/generate_report.py
 output
 scripts/generate_presentation.py
 
+
+# -----------------------------
+# Planning and AI working files
+# -----------------------------
+.claude/
+.taste-skill/
+plans/
+*.plan.md
+docs/private/
