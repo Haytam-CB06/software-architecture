@@ -7,9 +7,9 @@ const { connect } = require('./lib/database');
 const { nextOrderUserId } = require('./lib/orderUserId');
 const User = require('./models/user.model');
 
-const CUSTOMER_PASSWORD = 'Password123!';
+const CUSTOMER_PASSWORD = 'MyPlace-student-26';
 const DEMO_ACCOUNTS = [
-  { name: 'Demo Admin', email: 'admin@shop.test', password: 'Admin123!', role: 'admin' },
+  { name: 'Demo Admin', email: 'admin@shop.test', password: 'MyPlace-admin-26', role: 'admin' },
   ...Array.from({ length: 12 }, (_, i) => ({
     name: `Demo Customer ${i + 1}`,
     email: `customer${i + 1}@shop.test`,

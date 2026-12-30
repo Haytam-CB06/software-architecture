@@ -13,7 +13,7 @@ describe('accounts without a database', () => {
     const started = Date.now();
     const res = await request(app)
       .post('/api/auth/login')
-      .send({ email: 'someone@example.com', password: 'Password123!' });
+      .send({ email: 'someone@example.com', password: 'MyPlace-student-26' });
     expect(res.status).toBe(503);
     expect(Date.now() - started).toBeLessThan(3000);
   });
@@ -21,8 +21,8 @@ describe('accounts without a database', () => {
 
 describe('checks before anything is saved', () => {
   it.each([
-    ['no name', { email: 'a@b.co', password: 'Password123!' }],
-    ['a bad email', { name: 'A', email: 'not-an-email', password: 'Password123!' }],
+    ['no name', { email: 'a@b.co', password: 'MyPlace-student-26' }],
+    ['a bad email', { name: 'A', email: 'not-an-email', password: 'MyPlace-student-26' }],
     ['a short password', { name: 'A', email: 'a@b.co', password: 'short' }],
   ])('refuses to register with %s', async (_what, body) => {
     const res = await request(app).post('/api/auth/register').send(body);

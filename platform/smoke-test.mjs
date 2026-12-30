@@ -26,16 +26,16 @@ const login = async (email, password) =>
   (await call('POST', '/api/auth/login', { body: { email, password } })).data;
 const stockOf = async (id) => (await call('GET', `/api/products/${id}`)).data.stock;
 
-const admin = await login('admin@shop.test', 'Admin123!');
-const other = await login('customer2@shop.test', 'Password123!');
+const admin = await login('admin@shop.test', 'MyPlace-admin-26');
+const other = await login('customer2@shop.test', 'MyPlace-student-26');
 
 // A new customer
 const email = `smoke-${Date.now()}@shop.test`;
 const registered = await call('POST', '/api/auth/register', {
-  body: { name: 'Smoke Test', email, password: 'Password123!' },
+  body: { name: 'Smoke Test', email, password: 'MyPlace-student-26' },
 });
 check('register', registered.status === 201, registered);
-const customer = await login(email, 'Password123!');
+const customer = await login(email, 'MyPlace-student-26');
 check('sign in', Boolean(customer.token));
 
 // Finding and saving a product

@@ -1,195 +1,57 @@
-================================================================================
-  HOW TO RUN THE MULTI-LANGUAGE MICROSERVICES E-COMMERCE PLATFORM
-================================================================================
+HOW TO RUN MY PLACE
+===================
 
-This guide explains how to run all services and the frontend locally.
+1. YOU NEED
+   Docker Desktop, running. Nothing else: no Node, Python, Java or database.
+   It uses about 2 GB of memory and 7 GB of disk space.
 
---------------------------------------------------------------------------------
-1. PREREQUISITES
---------------------------------------------------------------------------------
+2. START
+   Open PowerShell in this folder and run:
 
-  - Node.js 18+ (for gateway, user-service, frontend)
-  - Python 3.10+ (for product-service)
-  - Java 17+ and Maven (for order-service; or use ./mvnw in order-service)
-  - MongoDB (or use Docker)
-  - PostgreSQL (or use Docker)
-  - MySQL 8 (or use Docker)
+       .\platform\start.ps1
 
-  Easiest for databases: use Docker and run the compose file (step 2).
+   On Mac or Linux:
 
---------------------------------------------------------------------------------
-2. START THE DATABASES (RECOMMENDED: DOCKER)
---------------------------------------------------------------------------------
+       ./platform/start.sh
 
-  From the project root:
+   This builds the 6 programs, starts them with their 5 data tools, waits until all
+   are healthy, and adds demo products, customers and orders. The first time is slow
+   because of the downloads. Later starts are much faster.
 
-    docker compose -f infra/docker-compose.yml up -d
+   If Windows says that scripts are not allowed:
 
-  This starts:
-    - MongoDB       on localhost:27017  (user-service)
-    - PostgreSQL    on localhost:5432   (product-service), db: product_service, user: postgres, password: password
-    - MySQL         on localhost:3306   (order-service), db: order_service, root password: root
-    - RabbitMQ      on localhost:5672   (management UI http://localhost:15672, guest/guest)
-    - Elasticsearch on localhost:9200   (for future product search)
+       powershell -ExecutionPolicy Bypass -File .\platform\start.ps1
 
-  If you don't use Docker, install and run MongoDB, PostgreSQL, and MySQL
-  yourself and create the databases: product_service, order_service.
+3. OPEN
+   Shop:   http://localhost:8000
+   Admin:  http://localhost:8000/admin
 
-  RabbitMQ reliability note:
-    - order.placed is now durable and dead-letters failed messages to order.placed.dlq.
-    - If RabbitMQ already has an older non-durable order.placed queue, delete that
-      queue in http://localhost:15672 or restart the RabbitMQ container before
-      starting the rabbit-enabled services.
+   Admin login:     admin@shop.test                      MyPlace-admin-26
+   Customer login:  customer1@shop.test ... customer12   MyPlace-student-26
+   Promo codes:     WELCOME10, SAVE20, STUDY15 (Study shelf only)
 
-  To stop:  docker compose -f infra/docker-compose.yml down
+4. STOP
+       docker compose -p my-place stop        stops it and keeps all data
+       docker compose -p my-place start       starts it again
+       docker compose -p my-place down -v     DELETES everything, for a fresh start
 
---------------------------------------------------------------------------------
-3. USER SERVICE (Node.js / Express) - Port 4001
---------------------------------------------------------------------------------
+5. LOOK INSIDE (for development and for the hands-on guide)
+       .\platform\start.ps1 -Dev
 
-  cd services/user-service
+   This also opens the services and databases on this computer only:
+       4000 gateway     4001 accounts    4002 insights     5001 catalog (/docs)
+       8080 orders      27017 MongoDB    5433 PostgreSQL   3306 MySQL
+       15672 RabbitMQ web page (guest / guest)             9200 Elasticsearch
 
-  - Copy .env.example to .env and set:
-      PORT=4001
-      MONGO_URI=mongodb://localhost:27017/user-service
-      JWT_SECRET=your-secret-key-here
-      RABBIT_URL=amqp://guest:guest@localhost:5672   # optional, for order analytics
+6. CHECK THAT EVERYTHING WORKS
+       node platform/smoke-test.mjs           needs Node 20 or newer
 
-  - Install and run:
-      npm install
-      npm run dev
+7. IF SOMETHING GOES WRONG
+   "Something did not start"     Is Docker Desktop running and not paused?
+   A port is already in use      Set another one first:  $env:WEB_PORT = 8001
+   One program keeps failing     docker compose -p my-place logs orders --tail 50
+   Signed out after an hour      Normal. A login is valid for one hour.
 
-  Health: http://localhost:4001/health  (if you add a health route)
-  API base: http://localhost:4001/api/auth
-
-  - Seed demo users (1 admin + 14 customers + 1 inactive demo account):
-      node scripts/seed_users.js
-    Options:
-      node scripts/seed_users.js --reset      # delete demo users (by email) first
-    Demo credentials:
-      Admin     -> admin@shop.test    /  Admin123!
-      Customers -> *@example.com      /  Password123!
-
---------------------------------------------------------------------------------
-4. PRODUCT SERVICE (Python / FastAPI) - Port 5001
---------------------------------------------------------------------------------
-
-  cd services/product-service
-
-  - Create .env (or copy from .env.example) with:
-      DATABASE_URL=postgresql://postgres:password@localhost:5432/product_service
-      ELASTICSEARCH_URL=http://localhost:9200
-
-  - Create a virtual environment (optional but recommended):
-      python -m venv venv
-      venv\Scripts\activate   (Windows)
-      source venv/bin/activate (Linux/macOS)
-
-  - Install and run:
-      pip install -r requirements.txt
-      python -m uvicorn app.main:app --reload --port 5001
-
-  - Seed sample catalog (55 products, 10 categories, reviews):
-      python scripts/seed_products.py
-    Options:
-      python scripts/seed_products.py --reset        # clear existing products first
-      python scripts/seed_products.py --base-url http://localhost:5001
-
-  - Optional: reindex products into Elasticsearch after seeding data:
-      POST http://localhost:5001/api/products/search/reindex
-    (The seed script runs reindex automatically unless you pass --no-reindex.)
-
-  API docs: http://localhost:5001/docs
-  Health:   http://localhost:5001/health
-
---------------------------------------------------------------------------------
-5. ORDER SERVICE (Java / Spring Boot) - Port 8080
---------------------------------------------------------------------------------
-
-  cd services/order-service
-
-  - Ensure MySQL is running and database order_service exists (or let Hibernate create tables with ddl-auto=update).
-  - If using Docker MySQL: root password is "root". Edit src/main/resources/application.properties and set:
-      spring.datasource.password=root
-
-  - Run (from order-service folder):
-      ./mvnw spring-boot:run
-    Or on Windows:  mvnw.cmd spring-boot:run
-
-  - Optional (publish order_placed events to RabbitMQ when Rabbit is running):
-      mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=rabbit"
-    On PowerShell use quotes as shown above.
-    Requests and downstream calls log a shared X-Request-Id for tracing.
-
-  API base: http://localhost:8080/api/orders
-  Default promo codes: WELCOME10, SAVE20, VIP30, BOOKS15 (Books category only)
-
---------------------------------------------------------------------------------
-6. API GATEWAY (TypeScript / Express) - Port 4000
---------------------------------------------------------------------------------
-
-  cd gateway
-
-  - Copy .env.example to .env and set:
-      PORT=4000
-      USER_SERVICE_URL=http://localhost:4001
-      PRODUCT_SERVICE_URL=http://localhost:5001
-      ORDER_SERVICE_URL=http://localhost:8080
-      JWT_SECRET=your-secret-key-here
-
-  IMPORTANT: JWT_SECRET must be the SAME as in the user-service .env.
-
-  - Install and run:
-      npm install
-      npm run dev
-
-  Health: http://localhost:4000/health
-  All client requests go to http://localhost:4000 (e.g. /api/auth, /api/products, /api/orders).
-
---------------------------------------------------------------------------------
-7. FRONTEND (React / Vite) - Port 5173 (default)
---------------------------------------------------------------------------------
-
-  cd frontend-app
-
-  - Install and run:
-      npm install
-      npm run dev
-
-  The app will open at http://localhost:5173 (or the port Vite shows).
-  Set the app to use the gateway: it is configured to call http://localhost:4000 (see frontend api base URL in code).
-
---------------------------------------------------------------------------------
-8. RUN ORDER SUMMARY
---------------------------------------------------------------------------------
-
-  Start in this order (databases first, then backend, then gateway, then frontend):
-
-    1. Databases:  docker compose -f infra/docker-compose.yml up -d
-    2. User:       cd services/user-service    && npm run dev
-    3. Product:    cd services/product-service && python -m uvicorn app.main:app --reload --port 5001
-    4. Order:      cd services/order-service  && ./mvnw spring-boot:run
-    5. Gateway:    cd gateway                  && npm run dev
-    6. Frontend:   cd frontend-app             && npm run dev
-
-  Then open the frontend URL (e.g. http://localhost:5173) in your browser.
-
---------------------------------------------------------------------------------
-9. QUICK CHECK
---------------------------------------------------------------------------------
-
-  - Gateway health:     http://localhost:4000/health
-  - Product API docs:   http://localhost:5001/docs
-  - Frontend:           http://localhost:5173
-
-  Register a user via the frontend, then browse products and place an order.
-  Promo codes supported at checkout: WELCOME10, SAVE20, VIP30, BOOKS15 (Books only).
-  Payment is simulated through payment-intent + webhook confirmation and should auto-mark orders as PAID.
-  Wishlist: sign in, save products from catalog/detail, then open the Wishlist tab to manage saved items.
-  Catalog pagination: browse products with page controls; filters reset to page 1 automatically.
-  Recommendations: check "Recommended for you" on landing and "Related products" inside product detail.
-  Orders tab: shipment timeline shows placed → paid → shipped → delivered progress.
-  Admin panel: Products, Orders, Users, Reviews, Promotions, and Ops audit logs are paginated.
-  Admin Analytics tab: requires RabbitMQ + order-service rabbit profile + user-service RABBIT_URL.
-
-================================================================================
+8. BEFORE THE PRESENTATION
+   Start it 10 minutes early, place one order and pay it, and look at the admin page.
+   The Java service is slower for its very first order.

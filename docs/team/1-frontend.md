@@ -1,0 +1,106 @@
+# Part 1: the frontend
+
+What people see: the website of My Place. Folder: `apps/web`.
+
+## In one minute
+
+The website is one React program that runs in the browser. It holds no data of its own.
+For everything it asks **one** address, the gateway. It does not know that four services
+and five data tools exist behind it.
+
+```
+ Browser
+   |  loads the pages once
+   v
+ web (nginx, port 8000)
+   |  /            -> the React program
+   |  /api/...     -> passed on to the gateway
+   v
+ gateway (port 4000)
+```
+
+## Tools and why
+
+| Tool | What it does here |
+|---|---|
+| React + TypeScript | builds the pages from small components; TypeScript finds mistakes before running |
+| React Router | gives every page an address, so Back, reload and shared links work |
+| TanStack Query | loads data from the gateway, remembers it for a while, tries again |
+| Plain CSS | one file for the shared look, one file per feature |
+| nginx | hands out the finished files and passes `/api` on |
+
+## Files to open
+
+Start with `src/App.tsx`. It is 51 lines and shows every page with its address.
+
+| Where | What |
+|---|---|
+| `src/features/home` | the move-in list and the rest of the first page |
+| `src/features/catalog` | shop with filters, product page, reviews |
+| `src/features/basket`, `orders` | basket and placing an order, one order with its steps and payment |
+| `src/features/account` | sign in, orders, saved, news, details |
+| `src/features/admin` | seven admin pages, loaded only when an admin opens them |
+| `src/components` | parts used on many pages, such as `ProductCard`, `PriceTag`, `Quantity` |
+| `src/hooks` | shared logic: who is signed in, the basket, saved products, orders |
+| `src/api` | the only place that talks to the gateway |
+
+## Where things are remembered
+
+| What | Where | Why |
+|---|---|---|
+| Basket | in the browser | works without an account and survives a reload |
+| Login token | in the browser, valid for one hour | sent with every request that needs a login |
+| Filters in the shop | in the address (`/shop?category=Study&max=500`) | can be shared, and Back works |
+| Orders, saved products, reviews | in the services | must be the same on every device |
+
+## The design
+
+- **Idea:** moving-in day. You arrive with an empty room and tick what you need. The picture
+  fills up with the products and the total is counted.
+- **Colours:** white, bottle green for text, one orange-red. The orange-red is used only for
+  price tags and the main button, so the eye finds them at once.
+- **One typeface**, Archivo, which has the Turkish letters.
+- **Admin** is a quiet work screen: tables first, one chart, no decoration.
+- **For everyone:** works on a phone and with the keyboard, and has readable contrast.
+
+## Demo (about 3 minutes)
+
+1. First page: tick **Pillow** and watch the total change. **Add to basket**.
+2. Search for `kettel`, with the mistake. The kettle is found.
+3. Open **Study**, sort by cheapest. Point at the address bar: the filters are in there.
+4. Basket: make an account, come back to the same basket, use `WELCOME10`, place the order, pay.
+5. Make the window as narrow as a phone.
+
+## What is new, and what was there
+
+- **Already in MultiShop:** a React shop with search, cart, wishlist, orders, notifications and admin.
+- **New:** the whole design, the move-in list, a real address for every page, and the structure.
+  The old `App.tsx` had 2,758 lines, now it has 51 and the rest is split by feature.
+
+## Links to the course
+
+| Topic | Where you see it |
+|---|---|
+| Module structures (Ch 1, slides 16 and 21) | the feature folders: one topic, one folder |
+| Client-server (Ch 1, slide 34) | the browser asks, the gateway answers |
+| Handling change (Ch 2, slide 4) | a change to the basket stays in `features/basket` |
+| Quality is more than functions (Ch 3, slide 5) | the same functions as before, but easier to use and to change |
+
+## Questions the teacher may ask
+
+**Why does the website talk only to the gateway?**
+One address, one place that checks logins. We can split or move a service and the website
+does not notice.
+
+**Can a customer change the price in the browser?**
+In the browser yes, in the order no. The gateway ignores that price and uses the one from catalog.
+
+**What does the customer see when a service is down?**
+A short sentence and a "Try again" button. The other pages keep working.
+
+**Is hiding the admin pages enough for security?**
+No, that is only for comfort. The gateway checks the admin role on every admin request.
+
+**Why is the basket not in a database?**
+It is only a wish until you order. When you order, price and stock are checked by the services.
+The price for this choice: the basket does not follow you to another device.

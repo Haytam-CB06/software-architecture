@@ -1,0 +1,134 @@
+# Part 2: the backend
+
+The gateway, the four services, and the messages between them.
+Folders: `apps/gateway`, `services`, `platform`.
+
+## In one minute
+
+Each service does one job and has its own data. They are written in different languages,
+because each team may choose its own (Ch 5, slide 19). They talk in two ways: by HTTP when
+the answer is needed now, and by message when it can wait.
+
+```
+                 +-----------+
+  website -----> |  gateway  |  checks the login, forwards, places orders
+                 +-----------+
+        +-----------+-----+-----+------------+
+        v           v           v            v
+    accounts     catalog      orders      insights
+     (Node)      (Python)     (Java)       (Node)
+                                |            ^
+                                +- RabbitMQ -+     "order.placed"
+```
+
+| Service | Job | Open this file first |
+|---|---|---|
+| gateway | front door | `apps/gateway/src/app.ts`, then `checkout.ts` |
+| accounts | sign up, sign in, customers, saved products | `services/accounts/src/routes/session.js` |
+| catalog | products, stock, search, reviews | `services/catalog/app/routes/inventory.py` |
+| orders | orders, pretend payment, delivery, promo codes | `services/orders/.../service/OrderService.java` |
+| insights | charts and the log of admin changes | `services/insights/src/events/orderEventConsumer.js` |
+
+## One order, step by step
+
+```
+ customer: "Place order"
+   1. gateway: is the login valid? Who is it?
+   2. gateway -> catalog: reserve the stock        answer: the real prices
+   3. gateway -> orders:  save the order and count the promo code
+        it failed?  gateway -> catalog: put the stock back
+   4. orders -> RabbitMQ: "order.placed"           orders does not wait
+   5. insights reads the message and the charts change
+```
+
+Steps 1 to 3 are synchronous, because the customer waits for the answer. Steps 4 and 5 are
+asynchronous, because nobody waits for a chart.
+
+## When something breaks
+
+| What happens | What we do | Tactic in the course |
+|---|---|---|
+| A service is slow or dead | give up after 5 seconds (20 for saving an order) | exception detection, Ch 4 slide 17 |
+| It keeps failing | after 5 failures in a row stop asking for 10 seconds, then try once | circuit breaker, Ch 4 slide 35 |
+| An order cannot be saved | put the reserved stock back | rollback, Ch 4 slide 19 |
+| Elasticsearch is off | search in PostgreSQL instead | graceful degradation, Ch 4 slide 20 |
+| insights is off | messages wait in the queue | |
+| A message cannot be read | it goes to a second queue, so a person can look at it | exception handling, Ch 4 slide 19 |
+| Is everything alive? | `/health` in each service also asks its database | monitor, ping/echo, Ch 4 slide 15 |
+
+## Safety
+
+- Passwords are stored as a hash (bcrypt), never as text.
+- Buyer and price come from the login and from catalog, never from the browser.
+- You can only open your own orders.
+- Only the website and the gateway can be reached from outside Docker, and only on this computer.
+- At most 300 requests per minute from one address.
+
+## Running it
+
+Every program has a Dockerfile. `platform/start.ps1` builds and starts all eleven containers.
+Packing a program together with everything it needs is the tactic **package dependencies**
+(Ch 5, slide 16). GitHub's test file (`.github/workflows`) is set up to fail when a test fails.
+
+## Demo (about 4 minutes)
+
+Start with `.\platform\start.ps1 -Dev`. The commands are in the
+[hands-on guide](../MICROSERVICES-HANDS-ON.md), section 3 first.
+
+1. **E2:** stop orders, try to buy. A clear error, and the stock is back.
+2. **E3:** stop insights, buy twice, show the 2 waiting messages, start it, the charts catch up.
+3. **E5:** pause catalog. Five slow answers, then instant ones: the breaker is open.
+4. Admin, **Activity**: stop a service and watch it change to "down" within seconds.
+
+## What is new, and what was there
+
+- **Already in MultiShop:** gateway, users, products and orders in three languages, reserve and
+  undo, RabbitMQ with a second queue, search without Elasticsearch, request numbers in the logs.
+- **New:** the insights service (it was part of the user service), the gateway in small files
+  (it was one file with 882 lines), timeouts and circuit breaker, health checks that ask the
+  database, price and buyer checked on the server, promo codes in MySQL, one-command start.
+- **Repaired:** the order messages never arrived before, because of two mistakes in the setup.
+
+## Links to the course
+
+| Topic | Where you see it |
+|---|---|
+| Components and connectors (Ch 1, slides 17 and 29) | services are components; HTTP and RabbitMQ are connectors |
+| Deployment structure (Ch 1, slide 30) | `platform/docker-compose.yml` |
+| Quality attributes and tactics (Ch 3, slides 16 to 20) | the table "When something breaks" |
+| Microservice pattern (Ch 5, slide 18) | the whole backend |
+| Costs of microservices (Ch 5, slide 20) | eleven containers for one small shop |
+
+## Questions the teacher may ask
+
+**Why microservices for such a small shop?**
+For a real shop of this size one program would be simpler. We use them to show the pattern:
+independent parts, different languages, and one part can fail without the others.
+
+**What is the most fragile part?**
+The gateway. If it is down, nothing works. The course answer is a redundant spare
+(Ch 4, slide 18): run two gateways. We did not build that.
+
+**What happens if the gateway stops between reserving and saving?**
+The stock stays reserved without an order. A real shop would give each reservation an end time.
+
+**What if RabbitMQ is off when somebody orders?**
+The order is saved, but that message is lost, so the chart misses one order. The usual solution
+is an "outbox": save the message in MySQL together with the order and send it later.
+
+**Is the data always the same everywhere?**
+No. The charts are a moment behind. That is the price of asynchronous messages.
+
+**How do you find one request in five logs?**
+Every request gets a number, `X-Request-Id`, and every service writes it down (experiment E8).
+
+## Known limits
+
+We left these out on purpose. It is better to say them than to have them found.
+
+- Reviews show the name of the writer as sent by the website. The server does not check it,
+  and "bought it here" also comes from the website.
+- Customers cannot cancel an order. An order that is never paid keeps its stock.
+- The charts count every order, also unpaid ones. That is why the page says "ordered".
+- A switched-off customer can go on until the login ends, at most one hour.
+- No real payment, no emails, no new password when you forget yours, no Turkish version.

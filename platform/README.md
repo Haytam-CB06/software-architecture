@@ -9,12 +9,4 @@ Everything that runs the shop as a whole.
 | `docker-compose.dev.yml` | Opens all services and databases on this computer, for development |
 | `smoke-test.mjs` | Walks through the running shop and checks 21 things |
 
-```powershell
-.\platform\start.ps1        # normal
-.\platform\start.ps1 -Dev   # with every port open
-node platform/smoke-test.mjs
-docker compose -f platform/docker-compose.yml stop
-```
-
-The website is on http://localhost:8000. Remove everything, including the data, with
-`docker compose -f platform/docker-compose.yml down -v`.
+How to use them: [HOW-TO-RUN.txt](../HOW-TO-RUN.txt).
