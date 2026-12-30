@@ -1,0 +1,138 @@
+# The whole shop: 6 programs and 5 data tools.
+# Start it with platform/start.ps1 (Windows) or platform/start.sh (Mac, Linux).
+#
+# Only the website and the gateway have "ports", so nothing else can be reached
+# from outside Docker. Add docker-compose.dev.yml to open the rest for development.
+name: yurtluk
+
+x-program: &program
+  restart: on-failure
+
+x-check: &check
+  interval: 5s
+  timeout: 5s
+  retries: 30
+
+services:
+  web:
+    <<: *program
+    build: ../apps/web
+    ports: ["127.0.0.1:${WEB_PORT:-8000}:80"]
+    depends_on: [gateway]
+
+  gateway:
+    <<: *program
+    build: ../apps/gateway
+    ports: ["127.0.0.1:${GATEWAY_PORT:-4000}:4000"]
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?Run platform/start.ps1 or start.sh, it creates this value}
+      ACCOUNTS_URL: http://accounts:4001
+      INSIGHTS_URL: http://insights:4002
+      CATALOG_URL: http://catalog:5001
+      ORDERS_URL: http://orders:8080
+      TRUST_PROXY: 1
+    healthcheck:
+      <<: *check
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4000/health"]
+
+  accounts:
+    <<: *program
+    build: ../services/accounts
+    environment:
+      JWT_SECRET: ${JWT_SECRET}
+      MONGO_URI: mongodb://mongodb:27017/accounts
+    depends_on:
+      mongodb: { condition: service_healthy }
+    healthcheck:
+      <<: *check
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4001/health"]
+
+  insights:
+    <<: *program
+    build: ../services/insights
+    environment:
+      JWT_SECRET: ${JWT_SECRET}
+      MONGO_URI: mongodb://mongodb:27017/insights
+      RABBIT_URL: amqp://rabbitmq:5672
+      ACCOUNTS_URL: http://accounts:4001
+    depends_on:
+      mongodb: { condition: service_healthy }
+    healthcheck:
+      <<: *check
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4002/health"]
+
+  catalog:
+    <<: *program
+    build: ../services/catalog
+    environment:
+      DATABASE_URL: postgresql://postgres:password@postgres:5432/catalog
+      ELASTICSEARCH_URL: http://elasticsearch:9200
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      <<: *check
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:5001/health')"]
+
+  orders:
+    <<: *program
+    build: ../services/orders
+    environment:
+      SPRING_PROFILES_ACTIVE: rabbit
+      DB_URL: jdbc:mysql://mysql:3306/orders?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&connectTimeout=2000
+      DB_USER: root
+      DB_PASSWORD: root
+      RABBIT_HOST: rabbitmq
+    depends_on:
+      mysql: { condition: service_healthy }
+    healthcheck:
+      <<: *check
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/health"]
+
+  mongodb:
+    image: mongo:7
+    volumes: [mongodb_data:/data/db]
+    healthcheck:
+      <<: *check
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: catalog
+    volumes: [postgres_data:/var/lib/postgresql/data]
+    healthcheck:
+      <<: *check
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "catalog"]
+
+  mysql:
+    image: mysql:8
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: orders
+    volumes: [mysql_data:/var/lib/mysql]
+    healthcheck:
+      <<: *check
+      # 127.0.0.1 and not localhost: during its first setup MySQL answers on localhost too early.
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot"]
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    # A fixed name, so waiting messages survive when the container is made again.
+    hostname: rabbitmq
+    volumes: [rabbitmq_data:/var/lib/rabbitmq]
+
+  elasticsearch:
+    image: elasticsearch:8.11.0
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: "-Xms512m -Xmx512m"
+    volumes: [elasticsearch_data:/usr/share/elasticsearch/data]
+
+volumes:
+  mongodb_data:
+  postgres_data:
+  mysql_data:
+  rabbitmq_data:
+  elasticsearch_data:

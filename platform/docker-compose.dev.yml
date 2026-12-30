@@ -1,0 +1,21 @@
+# For development: opens every service and data tool on this computer only.
+#   docker compose -f platform/docker-compose.yml -f platform/docker-compose.dev.yml up -d
+services:
+  accounts:
+    ports: ["127.0.0.1:4001:4001"]
+  insights:
+    ports: ["127.0.0.1:4002:4002"]
+  catalog:
+    ports: ["127.0.0.1:5001:5001"]
+  orders:
+    ports: ["127.0.0.1:8080:8080"]
+  mongodb:
+    ports: ["127.0.0.1:27017:27017"]
+  postgres:
+    ports: ["127.0.0.1:5433:5432"] # 5433, because many computers already use 5432
+  mysql:
+    ports: ["127.0.0.1:3306:3306"]
+  rabbitmq:
+    ports: ["127.0.0.1:5672:5672", "127.0.0.1:15672:15672"] # 15672 is its web page (guest / guest)
+  elasticsearch:
+    ports: ["127.0.0.1:9200:9200"]
