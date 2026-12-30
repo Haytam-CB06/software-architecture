@@ -1,8 +1,8 @@
 const mongoose = require('mongoose');
 
 /**
- * Persistent admin audit log.
- * Records actions performed by admins across services; survives user-service restarts.
+ * Who changed what in the admin screens.
+ * The gateway sends an entry here after every successful admin action.
  */
 const auditLogSchema = new mongoose.Schema(
   {

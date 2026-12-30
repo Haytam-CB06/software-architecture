@@ -1,6 +1,6 @@
 const jwt = require('jsonwebtoken');
 
-function authMiddleware(req, res, next) {
+function requireAuth(req, res, next) {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
     return res.status(401).json({ message: 'Authorization header missing or malformed' });
@@ -17,11 +17,17 @@ function authMiddleware(req, res, next) {
     req.user = { id: payload.sub, email: payload.email, role: payload.role };
     return next();
   } catch (err) {
-    // eslint-disable-next-line no-console
     console.error('JWT verification failed:', err.message);
     return res.status(401).json({ message: 'Invalid or expired token' });
   }
 }
 
-module.exports = authMiddleware;
+function requireAdmin(req, res, next) {
+  if (req.user?.role !== 'admin') {
+    return res.status(403).json({ message: 'Admin access required' });
+  }
+  return next();
+}
+
+module.exports = { requireAuth, requireAdmin };
 
