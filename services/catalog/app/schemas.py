@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field, condecimal, conint
+from pydantic import BaseModel, ConfigDict, Field, condecimal, conint
 from datetime import datetime
 
 
@@ -29,8 +29,7 @@ class ProductOut(ProductBase):
     rating_avg: float | None = None
     rating_count: int = 0
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class InventoryItem(BaseModel):
@@ -60,8 +59,7 @@ class ReviewOut(BaseModel):
     has_voted: bool = False
     created_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ReviewUpdate(BaseModel):
