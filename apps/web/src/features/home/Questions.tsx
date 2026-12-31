@@ -11,6 +11,10 @@ const QUESTIONS = [
     answer: 'With one click. The payment is pretend: nobody asks for a card and no money moves.',
   },
   {
+    question: 'Can I cancel an order?',
+    answer: 'Yes, until you pay. Open the order in your account and cancel it there.',
+  },
+  {
     question: 'What if somebody buys the last one before me?',
     answer: 'We check the stock when you place the order. If something is gone, the basket shows you which line to change.',
   },

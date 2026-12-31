@@ -171,7 +171,6 @@ export interface OrderAnalytics {
     orderId: number
     userId: number | null
     totalAmount: number
-    status: string | null
     occurredAt: string
   }>
 }

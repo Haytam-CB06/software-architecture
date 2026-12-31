@@ -68,14 +68,10 @@ describe('reading orders', () => {
   });
 });
 
-it('does not let the browser skip the review author check', async () => {
-  resetBreakers();
-  const catalog = await startFakeService(47003, (app) => {
-    app.put('/api/products/1/reviews/2', (req, res) => {
-      res.json(req.query);
-    });
-  });
-  const res = await request(app).put('/api/products/1/reviews/2?force=true&x=1').send({ rating: 1 });
-  await catalog.stop();
-  expect(res.body).toEqual({ x: '1' });
+it('has no address for changing a review that is already online', async () => {
+  const res = await request(app)
+    .put('/api/products/1/reviews/2?force=true')
+    .set('Authorization', tokenFor({ orderUserId: 5 }))
+    .send({ rating: 1 });
+  expect(res.status).toBe(404);
 });

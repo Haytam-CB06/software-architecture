@@ -1,10 +1,9 @@
 import { Router } from 'express';
 import { forward } from '../lib/proxy';
 import { requireAdmin, requireAuth } from '../middleware/auth';
+import { writeReview } from '../reviews';
 
-// "force" skips the author check on reviews. Only the admin route below may send it,
-// so a value from the browser is always removed here.
-const toCatalog = forward({ service: 'catalog', params: { force: undefined } });
+const toCatalog = forward({ service: 'catalog' });
 const adminOnly = [requireAuth, requireAdmin];
 
 export const catalogRouter = Router();
@@ -60,22 +59,5 @@ catalogRouter.delete(
 
 catalogRouter.get('/:id/reviews', toCatalog);
 catalogRouter.get('/:id/reviews/meta', toCatalog);
-catalogRouter.post('/:id/reviews', toCatalog);
-catalogRouter.put('/:id/reviews/:reviewId', toCatalog);
-catalogRouter.delete('/:id/reviews/:reviewId', toCatalog);
+catalogRouter.post('/:id/reviews', requireAuth, writeReview);
 catalogRouter.post('/:id/reviews/:reviewId/helpful', toCatalog);
-
-catalogRouter.put(
-  '/:id/reviews/:reviewId/admin',
-  adminOnly,
-  forward({
-    service: 'catalog',
-    path: (req) => `/api/products/${req.params.id}/reviews/${req.params.reviewId}`,
-    params: { force: true },
-    audit: (req) => ({
-      action: 'admin.review.update',
-      target: `review:${req.params.reviewId}`,
-      details: { product_id: req.params.id, rating: req.body?.rating },
-    }),
-  })
-);

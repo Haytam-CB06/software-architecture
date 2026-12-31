@@ -132,17 +132,10 @@ export async function confirmPayment(
   return normalizeOrder(res.data)
 }
 
-export async function updateOrderStatus(
-  orderId: number,
-  status: string,
-  token: string | null
-): Promise<OrderResponse> {
+export async function cancelOrder(orderId: number, token: string | null): Promise<OrderResponse> {
   if (!token) throw new Error('Auth required')
-  const res = await axios.patch<RawOrder>(
-    `/api/orders/${orderId}`,
-    { status },
-    { headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` } }
-  )
+  const res = await axios.post<RawOrder>(`/api/orders/${orderId}/cancel`, undefined, {
+    headers: { Authorization: `Bearer ${token}` },
+  })
   return normalizeOrder(res.data)
 }
-

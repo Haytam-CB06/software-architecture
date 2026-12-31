@@ -1,7 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { errorText } from '../../api/client'
-import { confirmPayment, createPaymentIntent, type OrderResponse } from '../../api/orders'
+import { cancelOrder, confirmPayment, createPaymentIntent, type OrderResponse } from '../../api/orders'
 import { NotFound } from '../../components/NotFound'
 import { ProductPhoto } from '../../components/ProductPhoto'
 import { Status } from '../../components/Status'
@@ -41,15 +42,22 @@ export function OrderPage() {
       <Title>{`Order ${order.id}`}</Title>
       <p>Order {order.id}</p>
       <h2>{HEADINGS[order.status] ?? statusName(order.status)}</h2>
-      <ol className="order__steps">
-        {steps.map(([name, at]) => (
-          <li key={name} className={at ? 'is-done' : undefined}>
-            <strong>{name}</strong>
-            <span>{at ? dateTime(at) : 'Not yet'}</span>
-          </li>
-        ))}
-      </ol>
-      {order.status === 'PENDING' && <Payment order={order} />}
+      {order.status !== 'CANCELLED' && (
+        <ol className="order__steps">
+          {steps.map(([name, at]) => (
+            <li key={name} className={at ? 'is-done' : undefined}>
+              <strong>{name}</strong>
+              <span>{at ? dateTime(at) : 'Not yet'}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+      {order.status === 'PENDING' && (
+        <>
+          <Payment order={order} />
+          <Cancel order={order} />
+        </>
+      )}
       {order.shipmentTrackingId && <p>Tracking number: {order.shipmentTrackingId}</p>}
       <ul className="order__items">
         {order.items.map((item) => {
@@ -109,6 +117,40 @@ function Payment({ order }: { order: OrderResponse }) {
       {pay.error && (
         <p className="problem" role="alert">
           {errorText(pay.error)}
+        </p>
+      )}
+    </div>
+  )
+}
+
+/** Only before payment. Asks once more, because a cancelled order cannot be opened again. */
+function Cancel({ order }: { order: OrderResponse }) {
+  const { token } = useAuth()
+  const queries = useQueryClient()
+  const [asking, setAsking] = useState(false)
+  const cancel = useMutation({
+    mutationFn: () => cancelOrder(order.id, token),
+    onSuccess: () => queries.invalidateQueries(), // the order and the stock of its products
+  })
+  if (!asking) {
+    return (
+      <button type="button" className="link" onClick={() => setAsking(true)}>
+        Cancel this order
+      </button>
+    )
+  }
+  return (
+    <div className="order__cancel">
+      <p>Cancel the whole order? You cannot take this back.</p>
+      <button type="button" className="button button--quiet" disabled={cancel.isPending} onClick={() => cancel.mutate()}>
+        {cancel.isPending ? 'Cancelling…' : 'Yes, cancel it'}
+      </button>
+      <button type="button" className="link" onClick={() => setAsking(false)}>
+        Keep it
+      </button>
+      {cancel.error && (
+        <p className="problem" role="alert">
+          {errorText(cancel.error)}
         </p>
       )}
     </div>

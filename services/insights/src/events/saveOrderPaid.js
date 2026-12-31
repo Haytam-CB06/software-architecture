@@ -3,23 +3,22 @@ const OrderEvent = require('../models/orderEvent.model');
 class BadEventError extends Error {}
 
 /**
- * Saves one "order placed" event. RabbitMQ may deliver the same message twice,
+ * Saves one "order paid" event. RabbitMQ may deliver the same message twice,
  * so this updates by order number instead of adding a new row each time.
  */
-async function saveOrderPlaced(event) {
+async function saveOrderPaid(event) {
   const orderId = Number(event?.orderId);
   if (!Number.isInteger(orderId) || orderId <= 0) throw new BadEventError('orderId is missing');
-  const occurredAt = event.createdAt ? new Date(event.createdAt) : new Date();
-  if (Number.isNaN(occurredAt.getTime())) throw new BadEventError('createdAt is not a date');
+  const paidAt = event.paidAt ? new Date(event.paidAt) : new Date();
+  if (Number.isNaN(paidAt.getTime())) throw new BadEventError('paidAt is not a date');
 
   await OrderEvent.updateOne(
-    { eventType: 'order.placed', orderId },
+    { orderId },
     {
       $set: {
         userId: event.userId != null ? Number(event.userId) : null,
         totalAmount: Number(event.totalAmount) || 0,
-        status: typeof event.status === 'string' ? event.status : null,
-        occurredAt,
+        occurredAt: paidAt,
       },
       $setOnInsert: { receivedAt: new Date() },
     },
@@ -27,4 +26,4 @@ async function saveOrderPlaced(event) {
   );
 }
 
-module.exports = { saveOrderPlaced, BadEventError };
+module.exports = { saveOrderPaid, BadEventError };

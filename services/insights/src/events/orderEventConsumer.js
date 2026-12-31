@@ -1,8 +1,8 @@
 const amqp = require('amqplib');
 const { isDatabaseDown } = require('../lib/database');
-const { saveOrderPlaced, BadEventError } = require('./saveOrderPlaced');
+const { saveOrderPaid, BadEventError } = require('./saveOrderPaid');
 
-const QUEUE = process.env.ORDER_EVENTS_QUEUE || 'order.placed';
+const QUEUE = process.env.ORDER_EVENTS_QUEUE || 'order.paid';
 const DEAD_LETTERS = process.env.ORDER_EVENTS_DLQ || `${QUEUE}.dlq`;
 const RETRY_MS = 5000;
 
@@ -27,7 +27,7 @@ async function handleMessage(channel, message, retryMs = RETRY_MS) {
     } catch {
       throw new BadEventError('not valid JSON');
     }
-    await saveOrderPlaced(event);
+    await saveOrderPaid(event);
     channel.ack(message);
   } catch (err) {
     if (isDatabaseDown(err)) {
@@ -41,10 +41,10 @@ async function handleMessage(channel, message, retryMs = RETRY_MS) {
   }
 }
 
-/** Listens for new orders, and keeps trying to reconnect while RabbitMQ is away. */
+/** Listens for paid orders, and keeps trying to reconnect while RabbitMQ is away. */
 async function startConsumer(url) {
   if (!url) {
-    log('RABBIT_URL is not set, so new orders will not reach the charts');
+    log('RABBIT_URL is not set, so paid orders will not reach the charts');
     return;
   }
   const retry = () => setTimeout(() => startConsumer(url), RETRY_MS);

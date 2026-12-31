@@ -74,4 +74,60 @@ describe('placing an order', () => {
     expect(res.body.service).toBe('orders');
     expect(stock).toBe(10);
   });
+
+  it('refuses a customer who was switched off after signing in', async () => {
+    await startOrders(201);
+    const accounts = await startFakeService(47001, (fake) => {
+      fake.get('/api/auth/me', (_req, res) => res.json({ name: 'Demo Customer', isActive: false }));
+    });
+    const res = await buy({ items: [{ productId: 1, quantity: 1 }] });
+    await accounts.stop();
+    expect(res.status).toBe(403);
+    expect(stock).toBe(10);
+    expect(orders?.calls).toHaveLength(0);
+  });
+});
+
+describe('cancelling an order', () => {
+  let released: unknown[];
+  let services: FakeService[];
+
+  const start = async (cancelStatus: number) => {
+    resetBreakers();
+    released = [];
+    const items = [{ id: 1, productId: 4, quantity: 2, unitPrice: 250 }];
+    services = [
+      await startFakeService(47003, (fake) => {
+        fake.post('/api/products/release', (req, res) => {
+          released.push(req.body.items);
+          res.json({ released: true });
+        });
+      }),
+      await startFakeService(47004, (fake) => {
+        fake.get('/api/orders/7', (_req, res) => res.json({ id: 7, userId: 5, items }));
+        fake.post('/api/orders/7/cancel', (_req, res) => res.status(cancelStatus).json({ id: 7, items }));
+      }),
+    ];
+  };
+  afterEach(() => Promise.all(services.map((service) => service.stop())));
+  const cancel = (orderUserId: number) =>
+    request(app).post('/api/orders/7/cancel').set('Authorization', tokenFor({ orderUserId }));
+
+  it('puts the stock back', async () => {
+    await start(200);
+    expect((await cancel(5)).status).toBe(200);
+    expect(released).toEqual([[{ productId: 4, quantity: 2 }]]);
+  });
+
+  it('leaves the stock alone when orders says no', async () => {
+    await start(400);
+    expect((await cancel(5)).status).toBe(400);
+    expect(released).toEqual([]);
+  });
+
+  it('is only for your own order', async () => {
+    await start(200);
+    expect((await cancel(6)).status).toBe(403);
+    expect(released).toEqual([]);
+  });
 });

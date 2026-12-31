@@ -185,33 +185,13 @@ export async function fetchProductReviewsMeta(productId: number): Promise<{ tota
 
 export async function createProductReview(
   productId: number,
-  payload: { author_name: string; rating: number; comment?: string | null; verified_purchase?: boolean }
+  payload: { rating: number; comment?: string | null },
+  token: string | null
 ): Promise<ProductReview> {
   const res = await axios.post(`/api/products/${productId}/reviews`, payload, {
-    headers: { 'Content-Type': 'application/json' },
+    headers: { Authorization: `Bearer ${token}` },
   })
   return res.data as ProductReview
-}
-
-export async function updateProductReview(
-  productId: number,
-  reviewId: number,
-  payload: { author_name: string; rating: number; comment?: string | null }
-): Promise<ProductReview> {
-  const res = await axios.put(`/api/products/${productId}/reviews/${reviewId}`, payload, {
-    headers: { 'Content-Type': 'application/json' },
-  })
-  return res.data as ProductReview
-}
-
-export async function deleteProductReview(
-  productId: number,
-  reviewId: number,
-  authorName: string
-): Promise<void> {
-  await axios.delete(`/api/products/${productId}/reviews/${reviewId}`, {
-    params: { author_name: authorName },
-  })
 }
 
 export async function markReviewHelpful(productId: number, reviewId: number): Promise<ProductReview> {

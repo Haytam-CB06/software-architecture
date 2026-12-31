@@ -20,4 +20,8 @@ public interface PromotionRepository extends JpaRepository<Promotion, String> {
             where p.code = :code and (p.maxUses is null or p.usedCount < p.maxUses)
             """)
     int countOneUse(@Param("code") String code);
+
+    @Modifying(flushAutomatically = true)
+    @Query("update Promotion p set p.usedCount = p.usedCount - 1 where p.code = :code and p.usedCount > 0")
+    int giveBackOneUse(@Param("code") String code);
 }

@@ -10,13 +10,13 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
-import shop.orders.service.OrderPlaced;
+import shop.orders.service.OrderPaid;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Tells RabbitMQ about a new order, but only after MySQL has saved it.
+ * Tells RabbitMQ about a paid order, but only after MySQL has saved it.
  *
  * Same switch as RabbitConfig. @ConditionalOnBean(RabbitTemplate.class) does not work here:
  * it is checked before Spring Boot creates the RabbitTemplate.
@@ -37,15 +37,14 @@ public class OrderEventPublisher {
 
     /** The customer's order is already safe here, so a RabbitMQ problem is logged and not passed on. */
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-    public void publish(OrderPlaced order) {
+    public void publish(OrderPaid order) {
         Map<String, Object> message = new LinkedHashMap<>();
         message.put("orderId", order.orderId());
         message.put("userId", order.userId());
         message.put("totalAmount", order.totalAmount());
-        message.put("status", order.status());
-        message.put("createdAt", order.createdAt().toString());
+        message.put("paidAt", order.paidAt().toString());
         try {
-            rabbit.convertAndSend(RabbitConfig.ORDER_PLACED_QUEUE, json.writeValueAsString(message));
+            rabbit.convertAndSend(RabbitConfig.ORDER_PAID_QUEUE, json.writeValueAsString(message));
         } catch (JsonProcessingException | AmqpException e) {
             log.error("order {} is saved, but the charts were not told: {}", order.orderId(), e.getMessage());
         }

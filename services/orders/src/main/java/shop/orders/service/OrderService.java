@@ -62,14 +62,7 @@ public class OrderService {
         order.setDiscountAmount(discount);
         order.setTotalAmount(total.subtract(discount).max(BigDecimal.ZERO).setScale(2, RoundingMode.HALF_UP));
 
-        Order saved = orders.save(order);
-        events.publishEvent(new OrderPlaced(
-                saved.getId(),
-                saved.getUserId(),
-                saved.getTotalAmount(),
-                saved.getStatus().name(),
-                saved.getCreatedAt()));
-        return OrderResponse.of(saved);
+        return OrderResponse.of(orders.save(order));
     }
 
     @Transactional(readOnly = true)
@@ -98,23 +91,32 @@ public class OrderService {
         return OrderResponse.of(find(id));
     }
 
-    public OrderResponse changeStatus(Long id, OrderStatus status) {
-        Order order = find(id);
-        order.setStatus(status);
+    /**
+     * Only before payment, because no money has to go back then. The promo code can be
+     * used again. The gateway puts the stock back, because stock belongs to catalog.
+     */
+    public OrderResponse cancel(Long id) {
+        Order order = findAndLock(id);
+        if (order.getStatus() != OrderStatus.PENDING) {
+            throw new RuleBrokenException("Only an order that is waiting for payment can be cancelled");
+        }
+        order.setStatus(OrderStatus.CANCELLED);
+        if (order.getCouponCode() != null) promotions.giveBack(order.getCouponCode());
         return OrderResponse.of(order);
     }
 
     public OrderResponse ship(Long id, String trackingId, String step) {
-        Order order = find(id);
+        Order order = findAndLock(id);
         switch (step.trim().toUpperCase(Locale.ROOT)) {
             case "SHIPPED" -> {
+                requireStatus(order, OrderStatus.PAID, "Only a paid order can be sent");
                 order.setStatus(OrderStatus.SHIPPED);
                 order.setShippedAt(OffsetDateTime.now());
             }
             case "DELIVERED" -> {
+                requireStatus(order, OrderStatus.SHIPPED, "Only an order that was sent can be delivered");
                 order.setStatus(OrderStatus.COMPLETED);
                 order.setDeliveredAt(OffsetDateTime.now());
-                if (order.getShippedAt() == null) order.setShippedAt(order.getDeliveredAt());
             }
             default -> throw new RuleBrokenException("status must be SHIPPED or DELIVERED");
         }
@@ -124,7 +126,7 @@ public class OrderService {
 
     /** Starts a pretend payment. No real payment provider is connected. */
     public PaymentIntentResponse startPayment(Long id) {
-        Order order = find(id);
+        Order order = findAndLock(id);
         if (order.getStatus() != OrderStatus.PENDING) {
             throw new RuleBrokenException("Only an order that is waiting for payment can be paid");
         }
@@ -136,7 +138,7 @@ public class OrderService {
     }
 
     public OrderResponse finishPayment(Long id, String paymentReference, String result) {
-        Order order = find(id);
+        Order order = findAndLock(id);
         if (!paymentReference.equals(order.getPaymentReference())) {
             throw new RuleBrokenException("Unknown payment reference");
         }
@@ -148,6 +150,8 @@ public class OrderService {
                 order.setPaymentStatus(PaymentStatus.SUCCEEDED);
                 order.setStatus(OrderStatus.PAID);
                 order.setPaidAt(OffsetDateTime.now());
+                events.publishEvent(new OrderPaid(
+                        order.getId(), order.getUserId(), order.getTotalAmount(), order.getPaidAt()));
             }
             case "failed" -> order.setPaymentStatus(PaymentStatus.FAILED);
             default -> throw new RuleBrokenException("status must be succeeded or failed");
@@ -157,6 +161,14 @@ public class OrderService {
 
     private Order find(Long id) {
         return orders.findById(id).orElseThrow(() -> new NotFoundException("Order not found"));
+    }
+
+    private Order findAndLock(Long id) {
+        return orders.findAndLock(id).orElseThrow(() -> new NotFoundException("Order not found"));
+    }
+
+    private static void requireStatus(Order order, OrderStatus needed, String otherwise) {
+        if (order.getStatus() != needed) throw new RuleBrokenException(otherwise);
     }
 
     private static OrderItem toItem(Order order, ItemRequest line) {

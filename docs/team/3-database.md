@@ -9,7 +9,7 @@ is what keeps the services independent: a change in the orders tables cannot bre
 
 ```
  accounts --> MongoDB "accounts"      customers, passwords, saved products
- insights --> MongoDB "insights"      copy of each order for the charts, admin log
+ insights --> MongoDB "insights"      copy of each paid order for the charts, admin log
  catalog  --> PostgreSQL              products, stock, reviews
           --> Elasticsearch           copy of the products, only for searching
  orders   --> MySQL                   orders, order lines, promo codes
@@ -67,7 +67,7 @@ PostgreSQL could do the work of MySQL too. We have both to show that each servic
  --------------                --------------------        ------------------
  email   (only once)           orderId  (only once)        actor    who
  passwordHash                  userId, totalAmount         action   what
- name, role, isActive          status, occurredAt          target   on which thing
+ name, role, isActive          occurredAt = paid at        target   on which thing
  orderUserId  (a number)                                   createdAt
  wishlistProductIds  [ ]
 ```
@@ -81,7 +81,7 @@ the tables are in different programs. The services put the pieces together when 
 Two copies are made on purpose:
 
 - **The price in the order line.** The kettle may cost more tomorrow. Your old order must not change.
-- **The orders in insights.** The charts can count without disturbing orders. The copy is a moment behind.
+- **The paid orders in insights.** The charts can count without disturbing orders. The copy is a moment behind.
 
 ## Keeping it right
 
@@ -89,6 +89,7 @@ Two copies are made on purpose:
 |---|---|---|
 | Two people buy the last lamp | the row is locked, the second one gets "Not enough in stock" | `services/catalog/app/routes/inventory.py` |
 | A promo code with 1 use left is used twice | counted in the same transaction as the order | `services/orders/.../service/PromotionService.java` |
+| An order is paid and cancelled at the same moment | the order row is locked, only the first one works | `services/orders/.../repository/OrderRepository.java` |
 | The same message arrives twice | an order number may exist only once in insights | `services/insights/src/models/orderEvent.model.js` |
 | Two people sign up with one email | the email may exist only once | `services/accounts/src/models/user.model.js` |
 
@@ -109,7 +110,7 @@ docker exec my-place-postgres-1 psql -U postgres -d catalog -c "select id, name,
 # The new order: only numbers for customer and product
 docker exec my-place-mysql-1 mysql -uroot -proot orders -e "select o.id, o.user_id, o.status, o.total_amount, i.product_id, i.quantity, i.unit_price from orders o join order_items i on i.order_id = o.id order by o.id desc limit 3;"
 
-# The copy of the same order in insights
+# The copy in insights, once you have paid
 docker exec my-place-mongodb-1 mongosh insights --quiet --eval "db.orderevents.find().sort({orderId:-1}).limit(1).toArray()"
 ```
 

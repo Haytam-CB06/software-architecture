@@ -15,7 +15,7 @@ All commands are for **Windows PowerShell**. Chapter and slide numbers point to 
                             |-> orders   :8080 -> MySQL
                             |-> insights :4002 -> MongoDB (its own database)
                                    ^
-             orders -> RabbitMQ ---'   message "order.placed"
+             orders -> RabbitMQ ---'   message "order.paid"
 ```
 
 | Service | Language | Owns |
@@ -32,7 +32,7 @@ It asks through the other service's interface, or it gets a message.
 Two ways to talk:
 
 1. **HTTP, synchronous:** the caller waits for the answer. The gateway asks catalog for products.
-2. **Message, asynchronous:** the sender goes on at once. orders puts `order.placed` into
+2. **Message, asynchronous:** the sender goes on at once. When a customer pays, orders puts `order.paid` into
    RabbitMQ, and insights reads it when it can.
 
 ---
@@ -62,6 +62,10 @@ function Login($email, $password) {
 }
 function Send($method, $path, $data, $headers) {
   Invoke-RestMethod -Method $method "$G$path" -Headers $headers -ContentType "application/json" -Body ($data | ConvertTo-Json -Depth 5)
+}
+function Pay($order) {
+  $payment = Send Post "/api/orders/$($order.id)/payment-intent" @{} $C
+  Send Post "/api/orders/$($order.id)/payment-webhook" @{ paymentReference = $payment.paymentReference; status = "succeeded" } $C
 }
 function Try-Api([scriptblock]$call) {
   try { & $call } catch { "HTTP $($_.Exception.Response.StatusCode.value__): $($_.ErrorDetails.Message)" }
@@ -133,15 +137,20 @@ $order | Select-Object id, status, totalAmount, discountAmount, couponCode
 "stock before $before, after $((Invoke-RestMethod "$G/api/products/3").stock)"
 
 # Pay (pretend), then the admin sends it and marks it as delivered
-$payment = Send Post "/api/orders/$($order.id)/payment-intent" @{} $C
-(Send Post "/api/orders/$($order.id)/payment-webhook" @{ paymentReference = $payment.paymentReference; status = "succeeded" } $C).status
+(Pay $order).status
 (Send Post "/api/orders/$($order.id)/shipment" @{ trackingId = "TRK-1"; status = "SHIPPED" } $A).status
 (Send Post "/api/orders/$($order.id)/shipment" @{ trackingId = "TRK-1"; status = "DELIVERED" } $A).status
+
+# Change your mind: only before paying. The stock comes back.
+$second = Send Post "/api/orders" @{ items = @(@{ productId = 3; quantity = 1 }); shippingAddress = "x" } $C
+(Send Post "/api/orders/$($second.id)/cancel" @{} $C).status
+Try-Api { Send Post "/api/orders/$($order.id)/cancel" @{} $C }        # already paid: 400
 
 docker exec my-place-mysql-1 mysql -uroot -proot orders -e "select id, user_id, status, total_amount, coupon_code from orders order by id desc limit 3; select code, percent_off, used_count from promotions;"
 ```
 
-**Notice:** the order goes PENDING, PAID, SHIPPED, COMPLETED. It keeps `user_id` and
+**Notice:** the order goes PENDING, PAID, SHIPPED, COMPLETED, or CANCELLED
+before it is paid. It keeps `user_id` and
 `product_id` as plain numbers. The price is copied into the order, so it stays right when
 the product gets more expensive later.
 
@@ -154,8 +163,8 @@ Code: `services/insights/src/events/orderEventConsumer.js`.
 (Invoke-RestMethod "$G/api/auth/admin/audit-logs?limit=5" -Headers $A) | Select-Object action, target, createdAt
 ```
 
-Open http://localhost:15672 (guest / guest), then **Queues and Streams**. `order.placed` holds
-new orders. `order.placed.dlq` holds messages that could not be read, so they are not lost.
+Open http://localhost:15672 (guest / guest), then **Queues and Streams**. `order.paid` holds
+paid orders. `order.paid.dlq` holds messages that could not be read, so they are not lost.
 
 ---
 
@@ -191,19 +200,19 @@ The gateway reserved one piece, orders did not answer, so the gateway put it bac
 ```powershell
 $old = (Invoke-RestMethod "$G/api/auth/admin/analytics/orders?days=30" -Headers $A).summary.totalOrders
 docker stop my-place-insights-1
-1..2 | ForEach-Object { (Send Post "/api/orders" @{ items = @(@{ productId = 11; quantity = 1 }); shippingAddress = "x" } $C).id }
-docker exec my-place-rabbitmq-1 rabbitmqctl list_queues name messages -q     # order.placed has 2
+1..2 | ForEach-Object { (Pay (Send Post "/api/orders" @{ items = @(@{ productId = 11; quantity = 1 }); shippingAddress = "x" } $C)).id }
+docker exec my-place-rabbitmq-1 rabbitmqctl list_queues name messages -q     # order.paid has 2
 docker start my-place-insights-1; Start-Sleep 20
 $new = (Invoke-RestMethod "$G/api/auth/admin/analytics/orders?days=30" -Headers $A).summary.totalOrders
 "orders in the charts: $old, then $new"
 ```
 
-Customers can still buy while insights is off. Nothing is lost.
+Customers can still buy and pay while insights is off. Nothing is lost.
 
 ### E4: a broken message
 
-In the RabbitMQ page open `order.placed`, **Publish message**, write `this is not json` and send
-it. After a few seconds `order.placed.dlq` has 1 message. insights sorts it out and goes on.
+In the RabbitMQ page open `order.paid`, **Publish message**, write `this is not json` and send
+it. After a few seconds `order.paid.dlq` has 1 message. insights sorts it out and goes on.
 
 ### E5: the circuit breaker (Ch 4, slide 35)
 
@@ -227,7 +236,13 @@ $fake = @{ userId = 99; items = @(@{ productId = 1; quantity = 1; unitPrice = 1 
 Try-Api { Invoke-RestMethod "$G/api/orders/1" -Headers $C }                     # somebody else's order
 ```
 
-The gateway takes the buyer from the login and the price from catalog.
+The gateway takes the buyer from the login and the price from catalog. Reviews work the same way:
+
+```powershell
+$review = Send Post "/api/products/11/reviews" @{ author_name = "Somebody Else"; rating = 5; comment = "Bright." } $C
+$review | Select-Object author_name, verified_purchase                         # your real name
+Invoke-RestMethod -Method Delete "$G/api/products/reviews/$($review.id)" -Headers $A
+```
 
 ### E7: go around the gateway
 
@@ -267,6 +282,7 @@ Each service also asks its database, not only "am I running?".
 | `401 Invalid or expired token` | Older than one hour. Run section 3 again. |
 | `503` | That service is off or still starting. Look at the overview in 4.1. |
 | `409` when ordering | Not enough in stock. |
+| `403` when ordering | An admin switched this customer off. |
 | `400` when ordering | Empty basket, or a promo code that does not fit. |
 | `429` | More than 300 requests in one minute. Wait a moment. |
 | Docker is "paused" | Docker Desktop icon, then **Resume**. |
@@ -286,7 +302,7 @@ WHAT IT IS
 - apps/web (React, http://localhost:8000) -> apps/gateway (TypeScript, port 4000) -> 4 services:
   accounts (Node + MongoDB), catalog (Python + PostgreSQL + Elasticsearch),
   orders (Java + MySQL), insights (Node + MongoDB, own database).
-- orders sends an "order.placed" message through RabbitMQ to insights for the admin charts.
+- orders sends an "order.paid" message through RabbitMQ to insights for the admin charts.
 - Everything runs in Docker as the compose project "my-place".
 
 RULES

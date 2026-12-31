@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { adminUpdateShipment } from '../../api/admin'
-import { getAllOrders, type OrderResponse } from '../../api/orders'
+import { cancelOrder, getAllOrders, type OrderResponse } from '../../api/orders'
 import { Status } from '../../components/Status'
 import { useAuth } from '../../hooks/useAuth'
 import { useAllProducts } from '../../hooks/useProducts'
@@ -58,7 +58,20 @@ function NextStep({ order }: { order: OrderResponse }) {
     ['admin-orders', 'orders'],
   )
 
-  if (order.status === 'PENDING') return 'Customer has to pay'
+  const cancel = useAction(() => cancelOrder(order.id, token), ['admin-orders', 'orders', 'products'])
+
+  if (order.status === 'CANCELLED') return 'None'
+  if (order.status === 'PENDING') {
+    return (
+      <>
+        Customer has to pay{' '}
+        <button type="button" className="link" disabled={cancel.isPending} onClick={() => cancel.mutate(undefined)}>
+          Cancel order {order.id}
+        </button>
+        <Problem error={cancel.error} />
+      </>
+    )
+  }
   if (order.status === 'PAID') {
     return (
       <form

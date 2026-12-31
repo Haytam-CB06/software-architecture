@@ -55,6 +55,12 @@ public class PromotionService {
         return eligible.multiply(promotion.getPercentOff()).setScale(2, RoundingMode.HALF_UP);
     }
 
+    /** For a cancelled order: somebody else may use the code now. */
+    @Transactional
+    public void giveBack(String code) {
+        promotions.giveBackOneUse(code);
+    }
+
     /** Creates a code, or replaces its rules when it exists. The count of uses stays. */
     @Transactional
     public Promotion save(PromotionRequest request) {

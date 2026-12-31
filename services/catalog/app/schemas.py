@@ -62,12 +62,6 @@ class ReviewOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
-class ReviewUpdate(BaseModel):
-    author_name: str = Field(..., min_length=1, max_length=255)
-    rating: int = Field(..., ge=1, le=5)
-    comment: str | None = Field(None, max_length=1024)
-
-
 class ReviewMetaOut(BaseModel):
     totalCount: int
 

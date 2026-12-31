@@ -1,5 +1,5 @@
 import { NextFunction, Response, Router } from 'express';
-import { placeOrder } from '../checkout';
+import { cancelOrder, placeOrder } from '../checkout';
 import { forward, sendUpstream } from '../lib/proxy';
 import { callService } from '../lib/upstream';
 import { AuthRequest, requireAdmin, requireAuth } from '../middleware/auth';
@@ -90,18 +90,7 @@ ordersRouter.get('/user/:userId', requireAuth, requireSameUser, toOrders);
 ordersRouter.get('/:id', requireAuth, requireOwnOrder, toOrders);
 ordersRouter.post('/:id/payment-intent', requireAuth, requireOwnOrder, toOrders);
 ordersRouter.post('/:id/payment-webhook', requireAuth, requireOwnOrder, toOrders);
-ordersRouter.patch(
-  '/:id',
-  adminOnly,
-  forward({
-    service: 'orders',
-    audit: (req) => ({
-      action: 'admin.order.update',
-      target: `order:${req.params.id}`,
-      details: { status: req.body?.status },
-    }),
-  })
-);
+ordersRouter.post('/:id/cancel', requireAuth, requireOwnOrder, cancelOrder);
 ordersRouter.post(
   '/:id/shipment',
   adminOnly,

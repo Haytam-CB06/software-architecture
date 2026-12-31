@@ -17,8 +17,7 @@ const order = (orderId, extra) => ({
   orderId,
   userId: 5,
   totalAmount: 100,
-  status: 'PENDING',
-  createdAt: new Date().toISOString(),
+  paidAt: new Date().toISOString(),
   ...extra,
 });
 

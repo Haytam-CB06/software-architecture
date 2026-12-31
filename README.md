@@ -35,7 +35,7 @@ Promo codes: `WELCOME10`, `SAVE20`, `STUDY15` (only for the Study shelf).
                               |-> orders   (Java)   -> MySQL
                               |-> insights (Node)   -> MongoDB, its own database
                                      ^
-              orders -> RabbitMQ ----'   "an order was placed"
+              orders -> RabbitMQ ----'   "an order was paid"
 ```
 
 | Folder | What it is |
@@ -51,7 +51,7 @@ Promo codes: `WELCOME10`, `SAVE20`, `STUDY15` (only for the Study shelf).
 ## What a customer and an admin can do
 
 - **Customer:** tick a move-in list, search (typing mistakes are fine), filter, save
-  products, order with a promo code, pay (pretend), follow the order, write reviews
+  products, order with a promo code, pay (pretend) or cancel, follow the order, write reviews
 - **Admin:** see charts, send and deliver orders, change products, customers, reviews
   and promo codes, see which services are working and who changed what
 
@@ -61,7 +61,8 @@ Promo codes: `WELCOME10`, `SAVE20`, `STUDY15` (only for the Study shelf).
 |---|---|---|
 | Services | gateway, users, products, orders | insights as a separate service, new folder structure |
 | Website | shop, cart, wishlist, orders, admin | new design, an own address for every page, code split by feature |
-| Orders | reserve, save, undo | prices and buyer no longer come from the browser, promo codes kept in MySQL |
+| Orders | reserve, save, undo | prices and buyer no longer come from the browser, promo codes kept in MySQL, unpaid orders can be cancelled |
+| Reviews | stars, text, helpful votes | the name and "bought it here" are checked by the server |
 | When something breaks | search without Elasticsearch, message queue | timeouts, circuit breaker, health checks that test the database |
 | Running it | five programs started by hand | one command, a Dockerfile per program |
 | Demo data | a general store | 51 student products, sources in [docs/catalog-image-rights.md](docs/catalog-image-rights.md) |
@@ -75,5 +76,5 @@ Promo codes: `WELCOME10`, `SAVE20`, `STUDY15` (only for the Study shelf).
 ## What it does not do
 
 It is a course project, so these are left out on purpose: real payment, emails, a new
-password when you forget yours, cancelling an order, and a Turkish version. More limits
+password when you forget yours, giving money back, and a Turkish version. More limits
 are listed at the end of the backend part.

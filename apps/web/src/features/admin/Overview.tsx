@@ -25,22 +25,22 @@ export function Overview() {
     <>
       <dl className="figures">
         <div>
-          <dt>Ordered so far</dt>
+          <dt>Sold so far</dt>
           <dd>{lira(summary.totalRevenue)}</dd>
         </div>
         <div>
-          <dt>Orders</dt>
+          <dt>Paid orders</dt>
           <dd>{summary.totalOrders}</dd>
         </div>
         <div>
-          <dt>Customers who ordered</dt>
+          <dt>Customers who bought</dt>
           <dd>{summary.uniqueUsers}</dd>
         </div>
       </dl>
 
       <section>
         <div className="admin__row">
-          <h2>Ordered per day</h2>
+          <h2>Sold per day</h2>
           <label>
             Show{' '}
             <select value={days} onChange={(event) => setDays(Number(event.target.value))}>
@@ -67,7 +67,7 @@ export function Overview() {
           </Table>
         </section>
         <section>
-          <h2>Newest orders</h2>
+          <h2>Newest paid orders</h2>
           <Table columns={['Order', 'When', 'Total']}>
             {data.recent.slice(0, 5).map((order) => (
               <tr key={order.orderId}>

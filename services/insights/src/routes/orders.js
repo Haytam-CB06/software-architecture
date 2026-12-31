@@ -49,11 +49,10 @@ router.get('/', async (req, res) => {
       name: names.get(row._id)?.name ?? null,
       email: names.get(row._id)?.email ?? null,
     })),
-    recent: recent.map(({ orderId, userId, totalAmount, status, occurredAt }) => ({
+    recent: recent.map(({ orderId, userId, totalAmount, occurredAt }) => ({
       orderId,
       userId,
       totalAmount,
-      status,
       occurredAt,
     })),
   });

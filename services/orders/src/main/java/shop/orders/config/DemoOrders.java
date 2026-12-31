@@ -11,7 +11,7 @@ import shop.orders.model.OrderItem;
 import shop.orders.model.OrderStatus;
 import shop.orders.model.PaymentStatus;
 import shop.orders.repository.OrderRepository;
-import shop.orders.service.OrderPlaced;
+import shop.orders.service.OrderPaid;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
@@ -105,7 +105,7 @@ public class DemoOrders {
             order.setDeliveredAt(moment.plusDays(4));
         }
         Order saved = orders.save(order);
-        events.publishEvent(new OrderPlaced(
-                saved.getId(), saved.getUserId(), saved.getTotalAmount(), saved.getStatus().name(), saved.getCreatedAt()));
+        events.publishEvent(new OrderPaid(
+                saved.getId(), saved.getUserId(), saved.getTotalAmount(), saved.getPaidAt()));
     }
 }

@@ -64,7 +64,7 @@ export function DailyChart({ daily, days }: { daily: OrderAnalytics['daily']; da
             <tr>
               <th scope="col">Day</th>
               <th scope="col">Orders</th>
-              <th scope="col">Ordered</th>
+              <th scope="col">Sold</th>
             </tr>
           </thead>
           <tbody>

@@ -85,7 +85,7 @@ def test_admin_can_add_change_and_delete_a_product(client):
     assert client.get(path).status_code == 404
 
 
-def test_reviews_count_votes_and_only_change_for_their_author(client):
+def test_reviews_count_one_vote_per_browser(client):
     review = client.post(
         "/api/products/1/reviews", json={"author_name": "Demo Customer 1", "rating": 4, "comment": "Bright"}
     ).json()
@@ -97,9 +97,8 @@ def test_reviews_count_votes_and_only_change_for_their_author(client):
     assert client.get("/api/products/1/reviews", headers=vote).json()[0]["has_voted"] is True
     assert client.get("/api/products/1").json()["rating_avg"] == 4
 
-    assert client.put(path, json={"author_name": "Someone else", "rating": 1}).status_code == 403
-    assert client.delete(path, params={"author_name": "Someone else"}).status_code == 403
-    assert client.delete(path, params={"author_name": "demo customer 1"}).status_code == 204
+    assert client.delete(f"/api/products/reviews/{review['id']}").status_code == 204
+    assert client.get("/api/products/1/reviews").json() == []
 
 
 def test_recommendations_prefer_the_same_category(client):

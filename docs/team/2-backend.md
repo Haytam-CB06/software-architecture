@@ -18,7 +18,7 @@ the answer is needed now, and by message when it can wait.
     accounts     catalog      orders      insights
      (Node)      (Python)     (Java)       (Node)
                                 |            ^
-                                +- RabbitMQ -+     "order.placed"
+                                +- RabbitMQ -+     "order.paid"
 ```
 
 | Service | Job | Open this file first |
@@ -37,12 +37,22 @@ the answer is needed now, and by message when it can wait.
    2. gateway -> catalog: reserve the stock        answer: the real prices
    3. gateway -> orders:  save the order and count the promo code
         it failed?  gateway -> catalog: put the stock back
-   4. orders -> RabbitMQ: "order.placed"           orders does not wait
-   5. insights reads the message and the charts change
+
+ customer: "Pay"
+   4. gateway -> orders:  mark the order as paid
+   5. orders -> RabbitMQ: "order.paid"             orders does not wait
+   6. insights reads the message and the charts change
 ```
 
-Steps 1 to 3 are synchronous, because the customer waits for the answer. Steps 4 and 5 are
+Steps 1 to 4 are synchronous, because the customer waits for the answer. Steps 5 and 6 are
 asynchronous, because nobody waits for a chart.
+
+In step 1 the gateway also asks accounts if the customer is still switched on. If accounts is
+off, the valid login is enough, so the shop can still sell.
+
+**Cancelling** works until the customer pays: orders marks the order as cancelled and gives the
+promo code back, then the gateway asks catalog to put the stock back. orders locks the row, so
+two quick clicks cannot give the stock back twice.
 
 ## When something breaks
 
@@ -60,7 +70,8 @@ asynchronous, because nobody waits for a chart.
 
 - Passwords are stored as a hash (bcrypt), never as text.
 - Buyer and price come from the login and from catalog, never from the browser.
-- You can only open your own orders.
+- The name on a review comes from accounts, and "bought it here" from orders.
+- You can only open, pay and cancel your own orders.
 - Only the website and the gateway can be reached from outside Docker, and only on this computer.
 - At most 300 requests per minute from one address.
 
@@ -76,7 +87,7 @@ Start with `.\platform\start.ps1 -Dev`. The commands are in the
 [hands-on guide](../MICROSERVICES-HANDS-ON.md), section 3 first.
 
 1. **E2:** stop orders, try to buy. A clear error, and the stock is back.
-2. **E3:** stop insights, buy twice, show the 2 waiting messages, start it, the charts catch up.
+2. **E3:** stop insights, buy and pay twice, show the 2 waiting messages, start it, the charts catch up.
 3. **E5:** pause catalog. Five slow answers, then instant ones: the breaker is open.
 4. Admin, **Activity**: stop a service and watch it change to "down" within seconds.
 
@@ -86,7 +97,8 @@ Start with `.\platform\start.ps1 -Dev`. The commands are in the
   undo, RabbitMQ with a second queue, search without Elasticsearch, request numbers in the logs.
 - **New:** the insights service (it was part of the user service), the gateway in small files
   (it was one file with 882 lines), timeouts and circuit breaker, health checks that ask the
-  database, price and buyer checked on the server, promo codes in MySQL, one-command start.
+  database, price, buyer and review name checked on the server, cancelling, promo codes in MySQL,
+  one-command start.
 - **Repaired:** the order messages never arrived before, because of two mistakes in the setup.
 
 ## Links to the course
@@ -112,8 +124,8 @@ The gateway. If it is down, nothing works. The course answer is a redundant spar
 **What happens if the gateway stops between reserving and saving?**
 The stock stays reserved without an order. A real shop would give each reservation an end time.
 
-**What if RabbitMQ is off when somebody orders?**
-The order is saved, but that message is lost, so the chart misses one order. The usual solution
+**What if RabbitMQ is off when somebody pays?**
+The payment is saved, but that message is lost, so the chart misses one order. The usual solution
 is an "outbox": save the message in MySQL together with the order and send it later.
 
 **Is the data always the same everywhere?**
@@ -126,9 +138,10 @@ Every request gets a number, `X-Request-Id`, and every service writes it down (e
 
 We left these out on purpose. It is better to say them than to have them found.
 
-- Reviews show the name of the writer as sent by the website. The server does not check it,
-  and "bought it here" also comes from the website.
-- Customers cannot cancel an order. An order that is never paid keeps its stock.
-- The charts count every order, also unpaid ones. That is why the page says "ordered".
-- A switched-off customer can go on until the login ends, at most one hour.
+- An order that is never paid keeps its stock until the customer or an admin cancels it.
+- A paid order cannot be cancelled, because giving money back is not built.
+- A switched-off customer cannot order or write reviews any more, but can still look at old
+  orders until the login ends, at most one hour.
+- If the gateway stops in the middle of an order or a cancel, the stock is not put back.
+- If RabbitMQ is off, that payment is missing in the charts.
 - No real payment, no emails, no new password when you forget yours, no Turkish version.

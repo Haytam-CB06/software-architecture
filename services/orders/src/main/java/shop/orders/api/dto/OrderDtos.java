@@ -37,9 +37,6 @@ public final class OrderDtos {
             @Size(max = 255, message = "category too long") String category) {
     }
 
-    public record UpdateStatusRequest(@NotNull(message = "status is required") OrderStatus status) {
-    }
-
     public record ShipmentRequest(
             @NotNull(message = "trackingId is required")
             @Size(min = 3, max = 80, message = "trackingId length invalid") String trackingId,

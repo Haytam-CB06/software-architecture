@@ -16,6 +16,7 @@ const ACTIONS: Record<string, string> = {
   'admin.promotion.upsert': 'Added a promo code',
   'admin.promotion.toggle': 'Switched a promo code on or off',
   'admin.promotion.delete': 'Deleted a promo code',
+  'admin.order.cancel': 'Cancelled an order',
   'admin.order.shipment': 'Sent or delivered an order',
 }
 

@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from ..database import get_db
 from ..models import Product, ProductReview, ReviewHelpfulVote
-from ..schemas import ReviewCreate, ReviewMetaOut, ReviewOut, ReviewUpdate
+from ..schemas import ReviewCreate, ReviewMetaOut, ReviewOut
 from .products import find_product
 
 router = APIRouter(prefix="/api/products")
@@ -29,11 +29,6 @@ def voter_key(request: Request, x_voter_key: str | None = Header(default=None)) 
     """Each browser sends its own random key, so it can vote once per review."""
     fallback = f"ip:{request.client.host}" if request.client else "unknown"
     return ((x_voter_key or "").strip() or fallback)[:255]
-
-
-def _require_author(review: ProductReview, name: str | None) -> None:
-    if (name or "").strip().lower() != review.author_name.strip().lower():
-        raise HTTPException(403, "Only the author can change this review")
 
 
 # ----- For admins. The gateway checks the admin role before it calls these. -----
@@ -95,6 +90,7 @@ def count_reviews(product: Product = Depends(find_product), db: Session = Depend
 
 @router.post("/{product_id}/reviews", response_model=ReviewOut, status_code=201)
 def create_review(payload: ReviewCreate, product: Product = Depends(find_product), db: Session = Depends(get_db)):
+    """The gateway fills in the name and "bought it here". The browser cannot choose them."""
     review = ProductReview(
         product_id=product.id,
         author_name=payload.author_name.strip(),
@@ -105,32 +101,6 @@ def create_review(payload: ReviewCreate, product: Product = Depends(find_product
     db.add(review)
     db.commit()
     return review
-
-
-@router.put("/{product_id}/reviews/{review_id}", response_model=ReviewOut)
-def update_review(
-    payload: ReviewUpdate,
-    force: bool = False,  # set by the gateway for admins only
-    review: ProductReview = Depends(find_review),
-    db: Session = Depends(get_db),
-):
-    if not force:
-        _require_author(review, payload.author_name)
-    review.rating = payload.rating
-    review.comment = (payload.comment or "").strip() or None
-    db.commit()
-    return review
-
-
-@router.delete("/{product_id}/reviews/{review_id}", status_code=204)
-def delete_review(
-    author_name: str | None = None,
-    review: ProductReview = Depends(find_review),
-    db: Session = Depends(get_db),
-):
-    _require_author(review, author_name)
-    db.delete(review)
-    db.commit()
 
 
 @router.post("/{product_id}/reviews/{review_id}/helpful", response_model=ReviewOut)

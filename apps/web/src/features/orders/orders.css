@@ -28,7 +28,8 @@
 .order__steps span {
   font-size: 15px;
 }
-.order__pay {
+.order__pay,
+.order__cancel {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -71,4 +72,11 @@
   .order__steps {
     grid-template-columns: 1fr 1fr;
   }
+}
+
+.order > .link {
+  justify-self: start;
+}
+.order__cancel p {
+  width: 100%;
 }

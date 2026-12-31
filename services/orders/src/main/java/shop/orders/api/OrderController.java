@@ -4,7 +4,6 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -17,7 +16,6 @@ import shop.orders.api.dto.OrderDtos.OrderResponse;
 import shop.orders.api.dto.OrderDtos.PaymentIntentResponse;
 import shop.orders.api.dto.OrderDtos.PaymentResultRequest;
 import shop.orders.api.dto.OrderDtos.ShipmentRequest;
-import shop.orders.api.dto.OrderDtos.UpdateStatusRequest;
 import shop.orders.service.OrderService;
 
 import java.util.List;
@@ -57,9 +55,9 @@ public class OrderController {
         return orders.listForUser(userId);
     }
 
-    @PatchMapping("/{id}")
-    public OrderResponse changeStatus(@PathVariable Long id, @RequestBody @Valid UpdateStatusRequest request) {
-        return orders.changeStatus(id, request.status());
+    @PostMapping("/{id}/cancel")
+    public OrderResponse cancel(@PathVariable Long id) {
+        return orders.cancel(id);
     }
 
     @PostMapping("/{id}/shipment")

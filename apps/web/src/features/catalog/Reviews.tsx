@@ -4,7 +4,6 @@ import { Link } from 'react-router'
 import { errorText } from '../../api/client'
 import { createProductReview, fetchProductReviews, markReviewHelpful, type Product } from '../../api/products'
 import { useAuth } from '../../hooks/useAuth'
-import { useMyOrders } from '../../hooks/useOrders'
 import { date } from '../../lib/format'
 
 export function Reviews({ product }: { product: Product }) {
@@ -59,18 +58,11 @@ export function Reviews({ product }: { product: Product }) {
 }
 
 function ReviewForm({ product, onSaved }: { product: Product; onSaved: () => Promise<unknown> }) {
-  const { user } = useAuth()
-  const { data: orders = [] } = useMyOrders()
+  const { user, token } = useAuth()
   const [rating, setRating] = useState(5)
   const [comment, setComment] = useState('')
   const send = useMutation({
-    mutationFn: () =>
-      createProductReview(product.id, {
-        author_name: user!.name,
-        rating,
-        comment,
-        verified_purchase: orders.some((order) => order.paidAt && order.items.some((item) => item.productId === product.id)),
-      }),
+    mutationFn: () => createProductReview(product.id, { rating, comment }, token),
     onSuccess: async () => {
       setComment('')
       await onSaved()

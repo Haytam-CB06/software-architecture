@@ -70,6 +70,20 @@ const badCode = await call('POST', '/api/orders', {
 check('wrong promo code is refused with a reason', badCode.status === 400 && badCode.data.message, badCode);
 check('and its stock came back', (await stockOf(kettle.id)) === before - 2);
 
+// Changing your mind before paying
+const extra = await call('POST', '/api/orders', {
+  token: customer.token,
+  body: { items: [{ productId: kettle.id, quantity: 1 }], shippingAddress: 'Demo dorm, room 12' },
+});
+const cancelled = await call('POST', `/api/orders/${extra.data.id}/cancel`, { token: customer.token });
+check('customer cancels an unpaid order', cancelled.data.status === 'CANCELLED', cancelled);
+check('and its stock came back', (await stockOf(kettle.id)) === before - 2);
+const early = await call('POST', `/api/orders/${order.id}/shipment`, {
+  token: admin.token,
+  body: { trackingId: 'SMOKE-0', status: 'SHIPPED' },
+});
+check('an unpaid order cannot be sent', early.status === 400, early);
+
 // Other people's orders
 check('nobody can read an order without a login', (await call('GET', `/api/orders/${order.id}`)).status === 401);
 check(
@@ -88,6 +102,17 @@ const paid = await call('POST', `/api/orders/${order.id}/payment-webhook`, {
   body: { paymentReference: payment.data.paymentReference, status: 'succeeded' },
 });
 check('customer pays', paid.data.status === 'PAID', paid);
+const tooLate = await call('POST', `/api/orders/${order.id}/cancel`, { token: customer.token });
+check('a paid order cannot be cancelled', tooLate.status === 400, tooLate);
+
+// A review, with a fake name in the request
+const review = await call('POST', `/api/products/${kettle.id}/reviews`, {
+  token: customer.token,
+  body: { author_name: 'Somebody Else', rating: 5, comment: 'Boils fast.' },
+});
+check('review shows the real name', review.data.author_name === 'Smoke Test', review);
+check('and that the kettle was bought here', review.data.verified_purchase === true, review);
+await call('DELETE', `/api/products/reviews/${review.data.id}`, { token: admin.token });
 const shipped = await call('POST', `/api/orders/${order.id}/shipment`, {
   token: admin.token,
   body: { trackingId: 'SMOKE-1', status: 'SHIPPED' },
@@ -95,12 +120,22 @@ const shipped = await call('POST', `/api/orders/${order.id}/shipment`, {
 check('admin ships it', shipped.data.status === 'SHIPPED', shipped);
 check('customer cannot open admin pages', (await call('GET', '/api/orders', { token: customer.token })).status === 403);
 
+// Switched off by the admin, while the login is still valid
+const me = (await call('GET', '/api/auth/me', { token: customer.token })).data;
+await call('PATCH', `/api/auth/admin/users/${me._id}`, { token: admin.token, body: { isActive: false } });
+const refused = await call('POST', '/api/orders', {
+  token: customer.token,
+  body: { items: [{ productId: kettle.id, quantity: 1 }] },
+});
+check('a switched-off customer cannot order', refused.status === 403, refused);
+
 // Insights: filled by RabbitMQ and by the gateway, both a moment later
 await new Promise((resolve) => {
   setTimeout(resolve, 1500);
 });
 const charts = await call('GET', '/api/auth/admin/analytics/orders', { token: admin.token });
-check('the order reached the charts', charts.data.recent?.some((row) => row.orderId === order.id), charts);
+check('the paid order reached the charts', charts.data.recent?.some((row) => row.orderId === order.id), charts);
+check('the cancelled order did not', !charts.data.recent?.some((row) => row.orderId === extra.data.id), charts);
 check('charts show customer names', charts.data.topUsers?.every((row) => row.name), charts.data.topUsers);
 const audit = await call('GET', `/api/auth/admin/audit-logs?q=order:${order.id}`, { token: admin.token });
 check('the audit log knows who shipped it', audit.data[0]?.actor?.email === 'admin@shop.test', audit);

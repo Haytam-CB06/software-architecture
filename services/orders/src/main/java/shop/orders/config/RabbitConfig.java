@@ -11,21 +11,21 @@ import java.util.Map;
 @ConditionalOnProperty(name = "spring.rabbitmq.host")
 public class RabbitConfig {
 
-    public static final String ORDER_PLACED_QUEUE = "order.placed";
-    public static final String ORDER_PLACED_DLQ = "order.placed.dlq";
+    public static final String ORDER_PAID_QUEUE = "order.paid";
+    public static final String ORDER_PAID_DLQ = "order.paid.dlq";
 
     @Bean
     public Queue orderPlacedQueue() {
         return new Queue(
-                ORDER_PLACED_QUEUE,
+                ORDER_PAID_QUEUE,
                 true,
                 false,
                 false,
-                Map.of("x-dead-letter-exchange", "", "x-dead-letter-routing-key", ORDER_PLACED_DLQ));
+                Map.of("x-dead-letter-exchange", "", "x-dead-letter-routing-key", ORDER_PAID_DLQ));
     }
 
     @Bean
     public Queue orderPlacedDeadLetterQueue() {
-        return new Queue(ORDER_PLACED_DLQ, true);
+        return new Queue(ORDER_PAID_DLQ, true);
     }
 }
