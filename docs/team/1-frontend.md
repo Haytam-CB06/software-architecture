@@ -33,17 +33,19 @@ and five data tools exist behind it.
 
 ## Files to open
 
-Start with `src/App.tsx`. It is 51 lines and shows every page with its address.
+Start with `src/App.tsx`. It is 53 lines and shows every page with its address.
 
 | Where | What |
 |---|---|
-| `src/features/home` | the move-in list and the rest of the first page |
+| `src/features/home` | the first page: opening, shelves, move-in list, best rated, good to know |
+| `src/features/help` | what happens after you order, and common questions |
 | `src/features/catalog` | shop with filters, product page, reviews |
 | `src/features/basket`, `orders` | basket and placing an order, one order with its steps and payment |
 | `src/features/account` | sign in, orders, saved, news, details |
 | `src/features/admin` | seven admin pages, loaded only when an admin opens them |
 | `src/components` | parts used on many pages, such as `ProductCard`, `PriceTag`, `Quantity` |
 | `src/hooks` | shared logic: who is signed in, the basket, saved products, orders |
+| `src/i18n` | all words of the website in English, Turkish and Arabic |
 | `src/api` | the only place that talks to the gateway |
 
 ## Where things are remembered
@@ -52,18 +54,29 @@ Start with `src/App.tsx`. It is 51 lines and shows every page with its address.
 |---|---|---|
 | Basket | in the browser | works without an account and survives a reload |
 | Login token | in the browser, valid for one hour | sent with every request that needs a login |
+| Chosen language | in the browser | stays the same on the next visit |
 | Filters in the shop | in the address (`/shop?category=Study&max=500`) | can be shared, and Back works |
 | Orders, saved products, reviews | in the services | must be the same on every device |
 
 ## The design
 
-- **Idea:** moving-in day. You arrive with an empty room and tick what you need. The picture
-  fills up with the products and the total is counted.
-- **Colours:** white, bottle green for text, one orange-red. The orange-red is used only for
-  price tags and the main button, so the eye finds them at once.
-- **One typeface**, Archivo, which has the Turkish letters.
+- **Idea:** moving-in day. You arrive with an empty room, tick what you need and the
+  total is counted.
+- **Colours:** green and white. Every shelf has its own light green, also behind its photos.
+  Strong green means "you can click this". Red is used only for problems.
+- **Letters:** Archivo for English and Turkish, Noto Sans Arabic for Arabic.
 - **Admin** is a quiet work screen: tables first, one chart, no decoration.
 - **For everyone:** works on a phone and with the keyboard, and has readable contrast.
+
+## Three languages
+
+- `src/i18n/en.ts`, `tr.ts` and `ar.ts` hold the same list of sentences. TypeScript reports an
+  error when a sentence is missing in one of them.
+- `src/i18n/shopWords.ts` holds the names and descriptions of the 51 demo products.
+- Arabic is read from right to left, so the whole page turns around. The styles say "start"
+  and "end" instead of "left" and "right", so there is only one set of styles.
+- Reviews stay in the language they were written in. A product that an admin adds later is
+  shown in English everywhere.
 
 ## Demo (about 3 minutes)
 
@@ -71,13 +84,15 @@ Start with `src/App.tsx`. It is 51 lines and shows every page with its address.
 2. Search for `kettel`, with the mistake. The kettle is found.
 3. Open **Study**, sort by cheapest. Point at the address bar: the filters are in there.
 4. Basket: make an account, come back to the same basket, use `WELCOME10`, place the order, pay.
-5. Make the window as narrow as a phone.
+5. Change the language to Türkçe, then to العربية. The page turns around.
+6. Make the window as narrow as a phone.
 
 ## What is new, and what was there
 
 - **Already in MultiShop:** a React shop with search, cart, wishlist, orders, notifications and admin.
-- **New:** the whole design, the move-in list, a real address for every page, and the structure.
-  The old `App.tsx` had 2,758 lines, now it has 51 and the rest is split by feature.
+- **New:** the whole design, the move-in list, three languages, a real address for every
+  page, and the structure.
+  The old `App.tsx` had 2,758 lines, now it has 53 and the rest is split by feature.
 
 ## Links to the course
 
@@ -102,6 +117,10 @@ A short sentence and a "Try again" button. The other pages keep working.
 
 **Is hiding the admin pages enough for security?**
 No, that is only for comfort. The gateway checks the admin role on every admin request.
+
+**Why are the translations in the website and not in the catalog service?**
+It is the smallest solution for a fixed demo list. The price for this choice: a new product needs
+its translation in the code. A real shop would store the translations in the catalog service.
 
 **Why is the basket not in a database?**
 It is only a wish until you order. When you order, price and stock are checked by the services.

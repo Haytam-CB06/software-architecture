@@ -60,7 +60,7 @@ Promo codes: `WELCOME10`, `SAVE20`, `STUDY15` (only for the Study shelf).
 | Area | Already in MultiShop | New here |
 |---|---|---|
 | Services | gateway, users, products, orders | insights as a separate service, new folder structure |
-| Website | shop, cart, wishlist, orders, admin | new design, an own address for every page, code split by feature |
+| Website | shop, cart, wishlist, orders, admin | new design, three languages (English, Turkish, Arabic), an own address for every page, code split by feature |
 | Orders | reserve, save, undo | prices and buyer no longer come from the browser, promo codes kept in MySQL, unpaid orders can be cancelled |
 | Reviews | stars, text, helpful votes | the name and "bought it here" are checked by the server |
 | When something breaks | search without Elasticsearch, message queue | timeouts, circuit breaker, health checks that test the database |
@@ -76,5 +76,5 @@ Promo codes: `WELCOME10`, `SAVE20`, `STUDY15` (only for the Study shelf).
 ## What it does not do
 
 It is a course project, so these are left out on purpose: real payment, emails, a new
-password when you forget yours, giving money back, and a Turkish version. More limits
+password when you forget yours, and giving money back. More limits
 are listed at the end of the backend part.

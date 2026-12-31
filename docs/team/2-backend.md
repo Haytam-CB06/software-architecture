@@ -146,4 +146,4 @@ We left these out on purpose. It is better to say them than to have them found.
   orders until the login ends, at most one hour.
 - If the gateway stops in the middle of an order or a cancel, the stock is not put back.
 - If RabbitMQ is off, that payment is missing in the charts.
-- No real payment, no emails, no new password when you forget yours, no Turkish version.
+- No real payment, no emails, no new password when you forget yours.
