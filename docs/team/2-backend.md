@@ -1,5 +1,7 @@
 # Part 2: the backend
 
+**Responsible:** Abdalla Ali
+
 The gateway, the four services, and the messages between them.
 Folders: `apps/gateway`, `services`, `platform`.
 

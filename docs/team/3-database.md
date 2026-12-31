@@ -1,5 +1,7 @@
 # Part 3: the databases
 
+**Responsible:** Haytam Charafi
+
 Where the data lives, and why it is not all in one place.
 
 ## In one minute

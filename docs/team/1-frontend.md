@@ -1,5 +1,7 @@
 # Part 1: the frontend
 
+**Responsible:** Seyi Andrew Cummings
+
 What people see: the website of My Place. Folder: `apps/web`.
 
 ## In one minute
