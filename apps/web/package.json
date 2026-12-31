@@ -11,10 +11,10 @@
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^6.0.1",
+    "@fontsource-variable/noto-sans-arabic": "^6.0.1",
     "@phosphor-icons/react": "^2.1.10",
     "@tanstack/react-query": "^5.90.21",
     "axios": "^1.13.6",
-    "framer-motion": "^12.35.2",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-router": "^8.5.5"

@@ -1,714 +1,255 @@
-.home-wait {
-  display: grid;
-  align-content: center;
-  justify-items: start;
-  gap: 16px;
-  width: var(--page);
-  min-height: 60vh;
-  margin: 0 auto;
+/* 1. The opening: one sentence, and things from the shop standing on a shelf */
+.hero {
+  background: #c4ebcf;
 }
-
-/* Shared by the sections below the list */
-.home-section {
-  width: var(--page);
-  margin: clamp(80px, 10vw, 152px) auto 0;
-}
-.home-intro {
+.hero__inner {
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  gap: 14px clamp(32px, 6vw, 96px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: clamp(24px, 4vw, 64px);
   align-items: end;
-  margin-bottom: clamp(28px, 3.4vw, 48px);
 }
-.home-intro h2 {
-  max-width: 14ch;
+.hero__text {
+  align-self: center;
+  padding: clamp(32px, 4.5vw, 64px) 0;
 }
-.home-intro p,
-.questions > div > p,
-.small-change > div > p {
-  max-width: 46ch;
+.hero h1 {
+  font-size: clamp(34px, 4.6vw, 58px);
+  font-stretch: 106%;
+  line-height: 1.04;
+}
+:lang(ar) .hero h1 {
+  line-height: 1.3;
+}
+.hero__text > p {
+  max-width: 42ch;
+  margin-top: 16px;
   font-size: 1.15rem;
 }
-
-/* 1. The move-in list */
-.movein {
-  display: grid;
-  grid-template: auto 1fr auto / minmax(0, 1.22fr) minmax(0, 1fr);
-  grid-template-areas: 'title room' 'list room' 'total room';
-  gap: 0 clamp(32px, 4vw, 72px);
-  width: var(--page);
-  margin: clamp(8px, 1.6vw, 24px) auto 0;
+.hero__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
 }
-.movein__title {
-  grid-area: title;
-}
-.movein__title p {
-  max-width: 36ch;
-  margin-top: 18px;
-  font-size: clamp(18px, 1.45vw, 21px);
-  line-height: 1.4;
-}
-.movein h1 {
-  max-width: 12ch;
-  font-size: clamp(42px, 5.7vw, 84px);
-  line-height: 0.96;
-  letter-spacing: -0.04em;
-}
-.movein__list {
-  grid-area: list;
-  align-self: end;
-  margin-top: clamp(24px, 3vw, 44px);
-}
-.movein__row {
-  display: grid;
-  grid-template-columns: minmax(104px, 0.8fr) repeat(3, minmax(0, 1fr));
-  gap: 0 16px;
-  align-items: start;
-  padding: 7px 0;
-}
-.movein__row h2 {
-  padding-top: 5px;
-  font-size: 1.3rem;
-  letter-spacing: -0.02em;
-}
-.movein__row h2 a {
-  text-decoration: none;
-}
-.movein__row h2 a:hover {
-  text-decoration: underline;
-}
-.tick {
-  display: grid;
-  grid-template-columns: 24px 1fr;
-  gap: 0 10px;
-  min-height: 48px;
-  align-content: start;
-  cursor: pointer;
-}
-.tick input {
-  appearance: none;
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  margin: 1px 0 0;
-  border: 2px solid var(--ink);
-  border-radius: 3px;
-  background: #fff;
-  cursor: pointer;
-}
-.tick input::before {
-  content: '';
-  width: 14px;
-  height: 14px;
-  background: #fff;
-  clip-path: polygon(12% 48%, 0 62%, 38% 98%, 100% 18%, 86% 6%, 36% 70%);
-  transform: scale(0);
-}
-.tick input:checked {
-  background: var(--ink);
-}
-.tick input:checked::before {
-  transform: none;
-}
-.tick:hover .tick__name {
-  text-decoration: underline;
-}
-.tick__name {
-  font-weight: 550;
-  line-height: 1.3;
-}
-.tick__price {
-  grid-column: 2;
-  color: var(--ink-soft);
-  font-size: 16px;
-  font-stretch: 80%;
+.hero__text > .hero__promo {
+  font-size: 1rem;
   font-weight: 600;
-  line-height: 1.3;
 }
-.movein__room {
-  grid-area: room;
-  display: grid;
-  grid-auto-flow: dense;
-  gap: 6px;
-  height: clamp(520px, 78vh, 740px);
-  background: var(--leaf);
+.hero__shelf {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5%;
+  height: clamp(200px, 27vw, 360px);
+  margin-bottom: 44px;
+  padding-inline: 3%;
+  border-bottom: 16px solid var(--green);
+  direction: ltr;
 }
-.movein__thing {
-  position: relative;
-  min-width: 0;
-  min-height: 0;
-  overflow: hidden;
-}
-.movein__thing a {
+.hero__shelf img {
   display: block;
-  height: 100%;
-}
-.movein__thing .price-tag {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-}
-.movein__empty {
-  place-self: center;
-  color: var(--ink-soft);
-}
-.movein__total {
-  grid-area: total;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-top: 20px;
-  padding-top: 16px;
-  border-top: 2px solid var(--ink);
-}
-.movein__total strong {
-  margin-right: 0.2em;
-  font-size: 34px;
-  font-stretch: 78%;
-  font-weight: 800;
-  line-height: 1;
+  min-width: 0;
+  object-fit: contain;
+  object-position: bottom;
 }
 
-/* 2. Good to know */
-.facts,
-.shelves,
-.voices {
-  width: var(--page);
-  margin: clamp(80px, 10vw, 152px) auto 0;
-}
-.facts {
-  display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  gap: clamp(32px, 4vw, 56px) clamp(32px, 6vw, 96px);
-}
-.facts > .home-intro {
-  grid-column: 1 / -1;
-  margin-bottom: 0;
-}
-.fact {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(150px, 0.72fr);
-  gap: 24px;
-  align-items: start;
-}
-.fact--lead {
-  grid-row: span 2;
-  grid-template-columns: 1fr;
-  align-content: start;
-}
-.fact--lead .product__picture {
-  aspect-ratio: 4 / 3;
-}
-.fact__text h3 {
-  font-size: clamp(22px, 2vw, 28px);
-  font-stretch: 110%;
-  letter-spacing: -0.02em;
-  line-height: 1.12;
-}
-.fact__text p {
-  max-width: 42ch;
-  margin-top: 10px;
-}
-
-/* 3. The bicycle, standing on the flat ground of the next section */
-.bicycle {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  margin-top: clamp(80px, 10vw, 152px);
-  padding-top: clamp(24px, 3vw, 48px);
-  background: linear-gradient(var(--leaf) 0 0) top / 100% calc(100% - var(--ground)) no-repeat var(--ink);
-  --ground: clamp(120px, 13vw, 190px);
-}
-.bicycle .photo {
-  width: min(92vw, 1080px);
-  height: auto;
-  margin-bottom: -1.2%;
-  padding: 0;
-  background: none;
-}
-.bicycle__text {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 32px;
-  width: var(--page);
-  min-height: var(--ground);
-  color: #fff;
-}
-.bicycle h2 {
-  font-size: clamp(38px, 6vw, 92px);
-  letter-spacing: -0.04em;
-}
-.bicycle__buy {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-}
-.bicycle a {
-  color: inherit;
-}
-
-/* 4. Shelves */
-.shelves__names {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 28px;
-  margin-top: 28px;
-}
-.shelves__names button {
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  border-bottom: 3px solid transparent;
-  background: none;
-  color: var(--ink-soft);
-  font-size: 1.2rem;
-  font-weight: 600;
-}
-.shelves__names button span {
-  font-stretch: 80%;
-}
-.shelves__names button:hover {
-  color: var(--ink);
-}
-.shelves__names button[aria-pressed='true'] {
-  border-color: var(--ink);
-  color: var(--ink);
-}
-.shelves__products {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: clamp(24px, 3vw, 44px) var(--gap);
-  margin-top: 28px;
-}
-.shelves__products .product--large {
-  grid-area: span 2 / span 2;
-  grid-template-rows: 1fr auto;
-}
-.shelves__products .product--large .product__picture {
-  aspect-ratio: auto;
-  height: 100%;
-}
-.more {
-  display: inline-block;
-  margin-top: 32px;
-  padding: 10px 0;
-  font-weight: 600;
-}
-
-/* 5. Cheap things, as a price list */
-.small-change {
-  display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-  gap: 24px clamp(32px, 6vw, 96px);
-  width: var(--page);
-  margin: clamp(80px, 10vw, 152px) auto 0;
-}
-.small-change ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.small-change a {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 0.3em 0;
-  font-size: clamp(22px, 2.7vw, 38px);
-  font-weight: 550;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-  text-decoration: none;
-}
-.small-change a:hover span {
-  text-decoration: underline;
-}
-.small-change strong {
-  font-stretch: 78%;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-}
-
-/* 6. Reviews */
-.voices__cards {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--gap);
-}
-.voice {
-  display: flex;
-  flex-direction: column;
-  padding: clamp(20px, 2vw, 30px);
-  border-radius: 4px;
-  background: var(--leaf);
-}
-.voice:nth-child(2) {
-  background: var(--ink);
-  color: #fff;
-}
-.voice .photo {
-  width: 120px;
-  height: 120px;
-  padding: 0;
-  background: none;
-}
-.voice blockquote {
-  margin: 20px 0 28px;
-  font-size: clamp(24px, 2.2vw, 34px);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
-}
-.voice figcaption {
-  margin-top: auto;
-}
-
-/* One card per shelf */
+/* 2. One card per shelf */
 .shelf-cards {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: var(--gap);
 }
 .shelf-card {
-  display: grid;
-  grid-column: span 2;
-  grid-template-rows: auto 1fr;
-  overflow: hidden;
-  border-radius: 4px;
-  background: var(--leaf);
+  padding: 0 16px 16px;
+  border-radius: var(--round);
+  background: var(--shelf);
+  color: var(--ink);
+  font-weight: 400;
   text-decoration: none;
 }
-.shelf-card__text {
-  padding: clamp(20px, 2vw, 30px);
+.shelf-card .photo {
+  height: 150px;
+  padding: 20px 0 14px;
 }
 .shelf-card h3 {
-  font-size: clamp(28px, 2.6vw, 40px);
-  font-stretch: 110%;
-  letter-spacing: -0.03em;
-  line-height: 1.05;
+  font-size: 1.3rem;
 }
 .shelf-card:hover h3 {
   text-decoration: underline;
-  text-decoration-thickness: 3px;
 }
-.shelf-card__text p {
-  max-width: 38ch;
-  margin-top: 10px;
-}
-.shelf-card .shelf-card__from {
-  color: var(--ink-soft);
-}
-.shelf-card .photo {
-  height: 230px;
-  padding-top: 0;
-  background: none;
-}
-/* The first two are wider, with the photo beside the text. */
-.shelf-card:nth-child(-n + 2) {
-  grid-column: span 3;
-  grid-template: 1fr / minmax(0, 1fr) minmax(0, 1fr);
-  min-height: 320px;
-}
-.shelf-card:nth-child(-n + 2) .photo {
-  height: 100%;
-  min-height: 0;
-}
-.shelf-card:nth-child(2) .photo {
-  padding: 24px;
-}
-.shelf-card:first-child {
-  background: var(--ink);
-  color: #fff;
-}
-.shelf-card:first-child .shelf-card__from {
-  color: inherit;
+.shelf-card p {
+  margin-top: 2px;
+  font-size: 15px;
 }
 
-/* Ready sets */
-.room-sets {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--gap);
+/* 3. The move-in list */
+.movein {
+  margin-top: clamp(44px, 5vw, 68px);
+  padding: clamp(32px, 4vw, 52px) 0;
+  background: var(--forest);
+  color: #fff;
 }
-.room-set {
+.movein__text {
+  max-width: 62ch;
+  margin-top: 8px;
+}
+.movein__shelves {
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 22px;
+}
+.movein fieldset {
+  min-width: 0;
+  padding: 0 8px 8px;
+  border: 0;
+  border-radius: var(--round);
+  background: var(--shelf);
+  color: var(--ink);
+}
+.movein legend {
+  float: inline-start;
+  width: 100%;
+  padding: 12px 6px 8px;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.tick {
+  clear: both;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  gap: 9px;
+  align-items: center;
+  min-height: 60px;
+  margin-top: 6px;
+  padding: 6px 8px 6px 6px;
+  border-radius: 7px;
+  background: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+}
+.tick:hover {
+  box-shadow: 0 0 0 2px var(--green);
+}
+.tick__photo {
+  height: 44px;
   overflow: hidden;
-  border: 1.5px solid var(--line);
-  border-radius: 4px;
+  border-radius: 5px;
 }
-.room-set__photos {
-  display: grid;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
-  gap: 2px;
-  height: clamp(120px, 13vw, 190px);
-}
-.room-set__photos .photo {
-  min-height: 0;
-  padding: 14px;
-}
-.room-set__photos .photo[src$='.jpg'] {
-  padding: 0;
-}
-.room-set__text {
-  display: flex;
-  flex-direction: column;
-  padding: clamp(20px, 2vw, 30px);
-}
-.room-set h3 {
-  font-size: clamp(24px, 2.1vw, 32px);
-  font-stretch: 110%;
-  letter-spacing: -0.025em;
-  line-height: 1.1;
-}
-.room-set__text > p {
-  max-width: 44ch;
-  margin-top: 10px;
-}
-.room-set ul {
-  margin: 18px 0 22px;
-  padding: 0;
-  list-style: none;
-}
-.room-set li {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 5px 0;
-}
-.room-set li a {
-  text-decoration: none;
-}
-.room-set li a:hover {
-  text-decoration: underline;
-}
-.room-set li span {
+.tick small {
+  display: block;
   color: var(--ink-soft);
-  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  font-weight: 500;
 }
-.room-set__buy {
+.movein__total {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px 16px;
-  min-height: 52px;
-  margin-top: auto;
+  gap: 12px 24px;
+  margin-top: 20px;
 }
-.room-set__buy strong {
-  font-size: 32px;
-  font-stretch: 78%;
-  font-weight: 800;
+.movein__total strong {
+  margin-inline-start: 8px;
+  font-size: 30px;
+  font-weight: 750;
   line-height: 1;
 }
-
-/* The four steps of an order, on a quiet band */
-.after {
-  margin-top: clamp(80px, 10vw, 152px);
-  padding: clamp(48px, 6vw, 96px) 0;
-  background: var(--leaf);
+.movein__total a {
+  color: #fff;
 }
-.after__inner {
-  width: var(--page);
-  margin: 0 auto;
+.movein .button {
+  border-color: #fff;
+  background: #fff;
+  color: var(--green-dark);
 }
-.after ol {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 28px var(--gap);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.movein .button:hover:enabled {
+  background: #c2e8cd;
 }
-.after li {
-  padding-top: 16px;
-  border-top: 4px solid var(--ink);
+.movein .button:disabled {
+  opacity: 0.6;
 }
-.after li h3 {
-  font-size: 1.4rem;
-  letter-spacing: -0.02em;
-}
-.after li p {
-  max-width: 30ch;
-  margin-top: 6px;
+.movein .button:focus-visible,
+.movein__total a:focus-visible {
+  outline-color: #fff;
 }
 
-/* Questions */
-.questions {
+/* 5. Good to know */
+.facts {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: 28px clamp(32px, 6vw, 96px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px clamp(20px, 3vw, 44px);
 }
-.questions > div > p,
-.small-change > div > p {
-  margin-top: 16px;
+.fact {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
 }
-.questions details {
-  border-bottom: 1.5px solid var(--line);
+.fact .photo {
+  height: 112px;
+  border-radius: var(--round);
 }
-.questions summary {
-  padding: 16px 0;
-  font-size: 1.25rem;
-  font-weight: 650;
-  cursor: pointer;
-}
-.questions details p {
-  max-width: 58ch;
-  padding: 0 0 20px 1.1em;
+.fact p {
+  margin: 4px 0 6px;
 }
 
 @media (max-width: 1023px) {
-  .shelf-card,
-  .shelf-card:nth-child(-n + 2) {
-    grid-column: span 3;
+  .shelf-cards,
+  .movein__shelves {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .home-intro {
+  .facts {
     grid-template-columns: minmax(0, 1fr);
   }
-  .shelf-card:first-child {
-    grid-column: 1 / -1;
-    grid-template: 1fr / minmax(0, 1fr) minmax(0, 1fr);
+}
+@media (max-width: 719px) {
+  .hero__inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
   }
-  .shelf-card:nth-child(2) {
-    grid-template: auto 1fr / 1fr;
+  .hero__text {
+    padding: 28px 0 24px;
   }
-  .shelf-card:nth-child(2) .photo {
-    height: 230px;
-    padding: 0 16px 20px;
+  .hero__shelf {
+    height: 170px;
+    margin-bottom: 24px;
+    border-width: 12px;
   }
-  .after ol {
+  .shelf-cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .movein {
-    grid-template: auto auto auto auto / 1fr;
-    grid-template-areas: 'title' 'room' 'list' 'total';
+  .shelf-card .photo {
+    height: 110px;
+    padding: 14px 0 10px;
   }
-  .movein h1 {
-    max-width: none;
+  .shelf-card:last-child {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 16px;
+    padding: 0 16px;
   }
-  .movein__room {
-    height: clamp(264px, 46vw, 420px);
-    margin-top: 20px;
+  .shelf-card:last-child .photo {
+    grid-row: span 2;
+  }
+  .shelf-card:last-child h3 {
+    align-self: end;
+  }
+  .movein__shelves {
+    grid-template-columns: minmax(0, 1fr);
   }
   .movein__total {
     position: sticky;
     bottom: 0;
-    z-index: 5;
     margin-inline: calc(-1 * var(--gutter));
     padding: 12px var(--gutter);
-    background: #fff;
-  }
-  .shelves__products {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .facts {
-    grid-template-columns: 1fr;
-  }
-}
-@media (max-width: 719px) {
-  .room-sets,
-  .questions {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .shelf-cards {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  /* On a phone every card is a row: text on the left, photo on the right. */
-  .shelf-card:nth-child(n) {
-    grid-column: auto;
-    grid-template: 1fr / minmax(0, 3fr) minmax(0, 2fr);
-    min-height: 200px;
-  }
-  .shelf-card:nth-child(n) .photo {
-    height: 100%;
-    min-height: 0;
-  }
-  .shelf-card:nth-child(n + 2) .photo {
-    padding: 14px 14px 14px 0;
-  }
-  .room-set__photos {
-    height: 96px;
-  }
-  .room-set__photos .photo[src$='.webp'] {
-    padding: 8px;
-  }
-  .movein__row {
-    grid-template-columns: 1fr;
-    padding: 14px 0 6px;
-  }
-  .tick {
-    grid-template-columns: 24px 1fr auto;
-    align-content: center;
-    min-height: 44px;
-  }
-  .tick__price {
-    grid-column: 3;
-    align-self: center;
-    font-size: 18px;
-  }
-  /* Small tiles: the thing moves aside for its price. */
-  .movein__thing .photo[src$='.webp'] {
-    padding: 8px 10px;
-    object-position: 82% 50%;
-  }
-  .movein__thing:first-child .photo[src$='.webp'] {
-    padding: 14px 12px;
-    object-position: 60% 50%;
-  }
-  .movein__thing .price-tag--small {
-    font-size: 17px;
-  }
-  /* With many small tiles the prices would cover the things. They are in the list below. */
-  .movein__room--crowded .price-tag--small {
-    display: none;
-  }
-  .movein__room--crowded .movein__thing:not(:first-child) .photo[src$='.webp'] {
-    object-position: center;
-  }
-  .movein__title p {
-    margin-top: 10px;
-    font-size: 17px;
-  }
-  .small-change {
-    grid-template-columns: 1fr;
-  }
-  .movein__total .button {
-    padding: 0 20px;
+    background: var(--forest);
   }
   .movein__total strong {
-    display: block;
-    font-size: 28px;
-  }
-  .facts {
-    grid-template-columns: 1fr;
-  }
-  .shelves__products {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .shelves__products .product--large .product__picture {
-    aspect-ratio: 4 / 3;
-  }
-  .shelves__names {
-    gap: 4px 20px;
-  }
-  .voices__cards {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .voice .photo {
-    width: 84px;
-    height: 84px;
-  }
-  .bicycle {
-    --ground: 148px;
-  }
-  .bicycle__text {
-    align-content: center;
+    font-size: 24px;
   }
 }

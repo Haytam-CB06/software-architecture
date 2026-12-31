@@ -2,41 +2,48 @@ import { Check, Plus } from '@phosphor-icons/react'
 import { Link } from 'react-router'
 import type { Product } from '../api/products'
 import { useCart } from '../hooks/useCart'
+import { useLang } from '../hooks/useLang'
 import { PriceTag } from './PriceTag'
 import { ProductPhoto } from './ProductPhoto'
+import { Stars } from './Stars'
 
-interface Props {
-  product: Product
-  large?: boolean
-  /** Shows the description under the name. */
-  described?: boolean
-}
-
-export function ProductCard({ product, large = false, described = large }: Props) {
+export function ProductCard({ product }: { product: Product }) {
   const { items, addToCart } = useCart()
+  const { t, say } = useLang()
   const inBasket = items.find((item) => item.product.id === product.id)?.quantity ?? 0
   const soldOut = product.stock === 0
+  const name = say(product.name)
 
   return (
-    <article className={large ? 'product product--large' : 'product'}>
+    <article className="product" data-shelf={product.category}>
       <div className="product__picture">
         <ProductPhoto product={product} />
-        <PriceTag amount={product.price} size={large ? 'large' : 'small'} />
       </div>
       <div className="product__text">
         <h3>
-          <Link to={`/product/${product.id}`}>{product.name}</Link>
+          <Link to={`/product/${product.id}`}>{name}</Link>
         </h3>
-        {described && <p>{product.description}</p>}
+        {Boolean(product.rating_count) && <Stars value={product.rating_avg ?? 0} count={product.rating_count} />}
+        <PriceTag amount={product.price} />
       </div>
       <button
         type="button"
-        className="product__add"
+        className={inBasket ? 'product__add is-in' : 'product__add'}
         disabled={soldOut || inBasket >= product.stock}
         onClick={() => addToCart(product)}
-        aria-label={`Add ${product.name} to basket${inBasket ? `, ${inBasket} already in it` : ''}`}
+        aria-label={inBasket ? `${t.product.addNamed(name)}, ${t.product.inBasket(inBasket)}` : t.product.addNamed(name)}
       >
-        {soldOut ? 'Sold out' : inBasket ? <><Check weight="bold" /> {inBasket}</> : <Plus weight="bold" />}
+        {soldOut ? (
+          t.product.soldOut
+        ) : inBasket ? (
+          <>
+            <Check weight="bold" /> {t.product.inBasket(inBasket)}
+          </>
+        ) : (
+          <>
+            <Plus weight="bold" /> {t.product.add}
+          </>
+        )}
       </button>
     </article>
   )

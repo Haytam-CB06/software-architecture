@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import type { OrderAnalytics } from '../../api/admin'
-import { lira } from '../../lib/format'
+import { useLang } from '../../hooks/useLang'
 
 const DAY = 24 * 60 * 60 * 1000
-const shortDay = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })
 
 /** Rounds up to 1, 2 or 5 times a power of ten, so the top line has an easy number. */
 function niceTop(value: number): number {
@@ -12,6 +11,7 @@ function niceTop(value: number): number {
 }
 
 export function DailyChart({ daily, days }: { daily: OrderAnalytics['daily']; days: number }) {
+  const { t, lira, line, shortDay: name } = useLang()
   const [pointed, setPointed] = useState<number | null>(null)
   const [now] = useState(() => Date.now())
   const byDay = new Map(daily.map((row) => [row.day, row]))
@@ -22,17 +22,16 @@ export function DailyChart({ daily, days }: { daily: OrderAnalytics['daily']; da
   })
   const top = niceTop(Math.max(...bars.map((bar) => bar.revenue)))
   const shown = pointed === null ? null : bars[pointed]
-  const name = (day: string) => shortDay.format(new Date(day))
 
   return (
     <figure className="chart">
       <p className="chart__value" aria-hidden="true">
         {shown ? (
           <>
-            <strong>{lira(shown.revenue)}</strong> {name(shown.day)}, {shown.orders} {shown.orders === 1 ? 'order' : 'orders'}
+            <strong>{lira(shown.revenue)}</strong> {line(name(shown.day), t.admin.ordersCount(shown.orders))}
           </>
         ) : (
-          'Point at a bar to see that day.'
+          t.admin.pointAtBar
         )}
       </p>
       <div className="chart__plot" aria-hidden="true" onMouseLeave={() => setPointed(null)}>
@@ -58,13 +57,13 @@ export function DailyChart({ daily, days }: { daily: OrderAnalytics['daily']; da
         <span>{name(bars[days - 1].day)}</span>
       </div>
       <details>
-        <summary>Show as a table</summary>
+        <summary>{t.admin.asTable}</summary>
         <table>
           <thead>
             <tr>
-              <th scope="col">Day</th>
-              <th scope="col">Orders</th>
-              <th scope="col">Sold</th>
+              <th scope="col">{t.admin.day}</th>
+              <th scope="col">{t.admin.orders}</th>
+              <th scope="col">{t.admin.soldColumn}</th>
             </tr>
           </thead>
           <tbody>

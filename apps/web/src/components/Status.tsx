@@ -1,20 +1,21 @@
-import { errorText } from '../api/client'
+import { useLang } from '../hooks/useLang'
 
 /** Shown while a page loads, or when loading failed. */
 export function Status({ error, retry }: { error?: unknown; retry?: () => void }) {
+  const { t, problem } = useLang()
   if (!error) {
     return (
       <p className="status" role="status">
-        Loading…
+        {t.common.loading}
       </p>
     )
   }
   return (
     <div className="status" role="alert">
-      <p>{errorText(error)}</p>
+      <p>{problem(error)}</p>
       {retry && (
-        <button type="button" className="button button--quiet" onClick={retry}>
-          Try again
+        <button type="button" className="button" onClick={retry}>
+          {t.common.retry}
         </button>
       )}
     </div>

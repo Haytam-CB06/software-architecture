@@ -1,20 +1,12 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
+import { Crash } from './Crash'
 
-interface Props {
-  children: ReactNode
-  fallback?: ReactNode
-}
+/** Catches a mistake in the code of a page, so the visitor sees a sentence and not an empty screen. */
+export class ErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
+  state = { hasError: false }
 
-interface State {
-  hasError: boolean
-  error: Error | null
-}
-
-export class ErrorBoundary extends Component<Props, State> {
-  state: State = { hasError: false, error: null }
-
-  static getDerivedStateFromError(error: Error): State {
-    return { hasError: true, error }
+  static getDerivedStateFromError() {
+    return { hasError: true }
   }
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
@@ -22,22 +14,6 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   render() {
-    if (this.state.hasError) {
-      if (this.props.fallback) return this.props.fallback
-      return (
-        <div className="error-boundary">
-          <h2>Something went wrong</h2>
-          <p>{this.state.error?.message ?? 'An unexpected error occurred.'}</p>
-          <button
-            type="button"
-            className="btn-primary"
-            onClick={() => this.setState({ hasError: false, error: null })}
-          >
-            Try again
-          </button>
-        </div>
-      )
-    }
-    return this.props.children
+    return this.state.hasError ? <Crash onRetry={() => this.setState({ hasError: false })} /> : this.props.children
   }
 }

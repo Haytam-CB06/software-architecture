@@ -1,0 +1,54 @@
+.help {
+  max-width: 980px;
+}
+.help section {
+  margin-top: 28px;
+}
+.help__steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gap);
+  margin-top: 16px;
+}
+/* From light to dark green, like the badges of an order. */
+.help__steps li {
+  padding: 18px;
+  border-radius: var(--round);
+  background: var(--mint);
+}
+.help__steps li:nth-child(2) {
+  background: #c2e8cd;
+}
+.help__steps li:nth-child(3) {
+  background: #8fd3a3;
+}
+.help__steps li:nth-child(4) {
+  background: var(--green);
+  color: #fff;
+}
+.help__steps p {
+  margin-top: 6px;
+  font-size: 15px;
+}
+.help details {
+  border-bottom: 1px solid var(--line);
+}
+.help summary {
+  padding: 14px 0;
+  font-size: 1.1rem;
+  font-weight: 650;
+}
+.help details p {
+  max-width: 64ch;
+  padding: 0 0 16px;
+}
+@media (max-width: 860px) {
+  .help__steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 460px) {
+  .help__steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

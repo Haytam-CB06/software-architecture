@@ -12,6 +12,7 @@ import { SignIn } from './features/account/SignIn'
 import { BasketPage } from './features/basket/BasketPage'
 import { ProductPage } from './features/catalog/ProductPage'
 import { ShopPage } from './features/catalog/ShopPage'
+import { HelpPage } from './features/help/HelpPage'
 import { HomePage } from './features/home/HomePage'
 import { OrderPage } from './features/orders/OrderPage'
 
@@ -26,6 +27,7 @@ export default function App() {
         <Route path="shop" element={<ShopPage />} />
         <Route path="product/:id" element={<ProductPage />} />
         <Route path="basket" element={<BasketPage />} />
+        <Route path="help" element={<HelpPage />} />
         <Route path="sign-in" element={<SignIn />} />
         <Route path="register" element={<SignIn register />} />
         <Route path="account" element={<AccountLayout />}>
@@ -36,7 +38,7 @@ export default function App() {
           <Route path="news" element={<News />} />
           <Route path="details" element={<Details />} />
         </Route>
-        <Route path="*" element={<NotFound />} />
+        <Route path="*" element={<NotFound what="page" />} />
       </Route>
       <Route
         path="admin/*"

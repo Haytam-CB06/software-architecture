@@ -1,32 +1,39 @@
 import { Link } from 'react-router'
 import { Status } from '../../components/Status'
+import { StatusBadge } from '../../components/StatusBadge'
 import { Title } from '../../components/Title'
+import { useLang } from '../../hooks/useLang'
 import { useMyOrders } from '../../hooks/useOrders'
-import { date, lira, things } from '../../lib/format'
-import { statusName } from '../../lib/orderStatus'
 
 export function Orders() {
+  const { t, date, lira, line } = useLang()
   const { data: orders, error, refetch } = useMyOrders()
   if (error) return <Status error={error} retry={refetch} />
   if (!orders) return <Status />
   return (
     <>
-      <Title>Your orders</Title>
-      <h1>Your orders</h1>
+      <Title>{t.account.ordersTitle}</Title>
+      <h1>{t.account.ordersTitle}</h1>
       {orders.length === 0 ? (
-        <p>
-          Nothing yet. <Link to="/">Start with the move-in list.</Link>
-        </p>
+        <div className="empty">
+          <p>{t.account.ordersEmpty}</p>
+          <Link className="button" to="/shop">
+            {t.account.look}
+          </Link>
+        </div>
       ) : (
         <ul className="rows">
           {orders.map((order) => (
             <li key={order.id}>
               <Link to={`/account/orders/${order.id}`}>
-                <strong>Order {order.id}</strong>
-                <span>{date(order.createdAt)}</span>
-                <span>{things(order.items.reduce((sum, item) => sum + item.quantity, 0))}</span>
-                <span className={order.status === 'PENDING' ? 'problem' : undefined}>{statusName(order.status)}</span>
-                <strong>{lira(order.totalAmount)}</strong>
+                <span>
+                  <strong>{t.common.order(order.id)}</strong>
+                  <span className="hint">
+                    {line(date(order.createdAt), t.common.things(order.items.reduce((sum, item) => sum + item.quantity, 0)))}
+                  </span>
+                </span>
+                <StatusBadge status={order.status} />
+                <strong className="rows__sum">{lira(order.totalAmount)}</strong>
               </Link>
             </li>
           ))}

@@ -2,13 +2,16 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { adminDeleteReview, adminListReviews } from '../../api/admin'
+import { Problem } from '../../components/Problem'
+import { Stars } from '../../components/Stars'
 import { Status } from '../../components/Status'
 import { useAuth } from '../../hooks/useAuth'
+import { useLang } from '../../hooks/useLang'
 import { useAllProducts } from '../../hooks/useProducts'
-import { date, shortName } from '../../lib/format'
-import { pageParams, Pages, Problem, Search, Table, useAction } from './parts'
+import { ConfirmButton, pageParams, Pages, Search, Table, useAction } from './parts'
 
 export function AdminReviews() {
+  const { t, sayShort, date } = useLang()
   const { token } = useAuth()
   const [q, setQ] = useState('')
   const [page, setPage] = useState(1)
@@ -26,33 +29,33 @@ export function AdminReviews() {
   return (
     <>
       <Search
-        label="Find by writer or text"
+        label={t.admin.findReview}
         onSearch={(text) => {
           setQ(text)
           setPage(1)
         }}
       />
       <Problem error={remove.error} />
-      <Table columns={['Product', 'Stars', 'Review', 'Written by', 'Date', 'Change']}>
+      <Table columns={[t.admin.product, t.admin.stars, t.admin.review, t.admin.writer, t.admin.date, t.admin.change]}>
         {data.items.map((review) => (
           <tr key={review.id}>
             <td>
               <Link to={`/product/${review.product_id}`}>
-                {shortName(products?.find((product) => product.id === review.product_id)?.name ?? `Product ${review.product_id}`)}
+                {sayShort(products?.find((product) => product.id === review.product_id)?.name ?? `${t.admin.product} ${review.product_id}`)}
               </Link>
             </td>
-            <td>{review.rating}</td>
-            <td className="wide">{review.comment}</td>
-            <td>{review.author_name}</td>
+            <td>
+              <Stars value={review.rating} />
+            </td>
+            <td className="wide">
+              <bdi>{review.comment}</bdi>
+            </td>
+            <td>
+              <bdi>{review.author_name}</bdi>
+            </td>
             <td>{date(review.created_at)}</td>
             <td>
-              <button
-                type="button"
-                className="link"
-                onClick={() => window.confirm('Delete this review?') && remove.mutate(review.id)}
-              >
-                Delete
-              </button>
+              <ConfirmButton label={t.common.delete} onYes={() => remove.mutate(review.id)} />
             </td>
           </tr>
         ))}

@@ -1,49 +1,51 @@
+import { useEffect } from 'react'
+import { useLocation } from 'react-router'
+import { Status } from '../../components/Status'
+import { Title } from '../../components/Title'
+import { useLang } from '../../hooks/useLang'
 import { useAllProducts } from '../../hooks/useProducts'
 import { toShelves } from '../../lib/shelves'
-import { AfterYouOrder } from './AfterYouOrder'
-import { BicycleBreak } from './BicycleBreak'
+import { BestRated } from './BestRated'
 import { GoodToKnow } from './GoodToKnow'
+import { Hero } from './Hero'
 import { MoveInList } from './MoveInList'
-import { Questions } from './Questions'
-import { RoomSets } from './RoomSets'
-import { ShelfBrowser } from './ShelfBrowser'
 import { ShelfCards } from './ShelfCards'
-import { SmallChange } from './SmallChange'
-import { Voices } from './Voices'
 import './home.css'
 
 export function HomePage() {
-  const { data: products, isPending, isError, refetch } = useAllProducts()
+  const { t } = useLang()
+  const { data: products, isError, refetch } = useAllProducts()
+  const shelves = products && toShelves(products)
+  const { hash } = useLocation()
+  const loaded = Boolean(products)
+
+  // A link like /#move-in points to a part that exists only after the products have loaded.
+  useEffect(() => {
+    if (loaded && hash) document.getElementById(hash.slice(1))?.scrollIntoView()
+  }, [loaded, hash])
 
   return (
     <>
-        {products ? (
-          <>
-            <MoveInList shelves={toShelves(products)} />
-            <ShelfCards products={products} />
-            <GoodToKnow products={products} />
-            <RoomSets products={products} />
-            <BicycleBreak products={products} />
-            <ShelfBrowser shelves={toShelves(products)} />
-            <SmallChange products={products} />
-            <AfterYouOrder />
-            <Voices products={products} />
-            <Questions />
-          </>
-        ) : (
-          <div className="home-wait" role={isError ? 'alert' : 'status'}>
-            {isPending && <p>Opening the shop…</p>}
-            {isError && (
-              <>
-                <h1>The shelves did not load.</h1>
-                <p>The product service is not answering. Your basket is safe.</p>
-                <button type="button" className="button" onClick={() => refetch()}>
-                  Try again
-                </button>
-              </>
-            )}
-          </div>
-        )}
+      <Title>{t.home.tab}</Title>
+      <Hero />
+      {shelves ? (
+        <>
+          <ShelfCards shelves={shelves} />
+          <MoveInList shelves={shelves} />
+          <BestRated products={products} />
+          <GoodToKnow products={products} />
+        </>
+      ) : isError ? (
+        <div className="status" role="alert">
+          <h2>{t.home.failed}</h2>
+          <p>{t.home.failedText}</p>
+          <button type="button" className="button" onClick={() => refetch()}>
+            {t.common.retry}
+          </button>
+        </div>
+      ) : (
+        <Status />
+      )}
     </>
   )
 }

@@ -1,10 +1,12 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
-import { errorText } from '../../api/client'
+import { Problem } from '../../components/Problem'
 import { Title } from '../../components/Title'
 import { useAuth } from '../../hooks/useAuth'
+import { useLang } from '../../hooks/useLang'
 
 export function Details() {
+  const { t } = useLang()
   const { user, updateProfile } = useAuth()
   const [name, setName] = useState(user!.name)
   const [email, setEmail] = useState(user!.email)
@@ -16,25 +18,21 @@ export function Details() {
   }
   return (
     <>
-      <Title>Your details</Title>
-      <h1>Your details</h1>
-      <form className="form sign-in" onSubmit={submit} onChange={() => save.reset()}>
+      <Title>{t.account.detailsTitle}</Title>
+      <h1>{t.account.detailsTitle}</h1>
+      <form className="panel form account__form" onSubmit={submit} onChange={() => save.reset()}>
         <label>
-          Name
+          {t.common.name}
           <input required maxLength={80} autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} />
         </label>
         <label>
-          Email
+          {t.common.email}
           <input required type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} />
         </label>
-        {save.error && (
-          <p className="problem" role="alert">
-            {errorText(save.error)}
-          </p>
-        )}
-        {save.isSuccess && <p role="status">Saved.</p>}
+        <Problem error={save.error} />
+        {save.isSuccess && <p role="status">{t.account.detailsSaved}</p>}
         <button type="submit" className="button" disabled={save.isPending}>
-          Save
+          {t.common.save}
         </button>
       </form>
     </>

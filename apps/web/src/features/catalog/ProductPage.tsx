@@ -9,9 +9,11 @@ import { ProductCard } from '../../components/ProductCard'
 import { ProductPhoto } from '../../components/ProductPhoto'
 import { Quantity } from '../../components/Quantity'
 import { SaveButton } from '../../components/SaveButton'
+import { Stars } from '../../components/Stars'
 import { Status } from '../../components/Status'
 import { Title } from '../../components/Title'
 import { useCart } from '../../hooks/useCart'
+import { useLang } from '../../hooks/useLang'
 import { shelfPath } from '../../lib/shelves'
 import { Reviews } from './Reviews'
 import './catalog.css'
@@ -23,6 +25,7 @@ export function ProductPage() {
 }
 
 function ProductDetails({ id }: { id: number }) {
+  const { t, say } = useLang()
   const { data: product, error, refetch } = useQuery({ queryKey: ['product', id], queryFn: () => fetchProduct(id) })
   const { data: related = [] } = useQuery({
     queryKey: ['related', id],
@@ -35,6 +38,7 @@ function ProductDetails({ id }: { id: number }) {
   if (error) return <Status error={error} retry={refetch} />
   if (!product) return <Status />
 
+  const name = say(product.name)
   const inBasket = items.find((item) => item.product.id === id)?.quantity ?? 0
   const left = product.stock - inBasket
 
@@ -46,30 +50,35 @@ function ProductDetails({ id }: { id: number }) {
 
   return (
     <>
-      <Title>{product.name}</Title>
-      <section className="page item">
+      <Title>{name}</Title>
+      <section className="page item" data-shelf={product.category}>
         <div className="item__photo">
           <ProductPhoto product={product} eager />
         </div>
         <div className="item__text">
-          {product.category && <Link to={shelfPath(product.category)}>{product.category}</Link>}
-          <h1>{product.name}</h1>
-          <PriceTag amount={product.price} size="large" />
-          <p>{product.description}</p>
+          {product.category && <Link to={shelfPath(product.category)}>{say(product.category)}</Link>}
+          <h1>{name}</h1>
+          {Boolean(product.rating_count) && (
+            <a className="item__stars" href="#reviews">
+              <Stars value={product.rating_avg ?? 0} count={product.rating_count} />
+            </a>
+          )}
+          <PriceTag amount={product.price} large />
+          {product.description && <p>{say(product.description)}</p>}
           {product.stock === 0 ? (
             <p>
-              <strong>Sold out.</strong> Save it, so you find it again.
+              <span className="badge">{t.product.soldOut}</span> {t.product.soldOutText}
             </p>
           ) : (
             <>
               <p className="item__stock">
-                {product.stock <= 10 ? `Only ${product.stock} left` : 'In stock'}
-                {inBasket > 0 && `, ${inBasket} in your basket`}
+                <span className="badge badge--paid">{product.stock <= 10 ? t.product.left(product.stock) : t.product.inStock}</span>
+                {inBasket > 0 && <Link to="/basket">{t.product.inBasket(inBasket)}</Link>}
               </p>
               <div className="item__buy">
-                <Quantity value={Math.min(amount, Math.max(left, 1))} max={left} name={product.name} onChange={setAmount} />
+                <Quantity value={Math.min(amount, Math.max(left, 1))} max={left} name={name} onChange={setAmount} />
                 <button type="button" className="button" disabled={left < 1} onClick={add}>
-                  Add to basket
+                  {t.product.add}
                 </button>
               </div>
             </>
@@ -79,8 +88,8 @@ function ProductDetails({ id }: { id: number }) {
       </section>
       <Reviews product={product} />
       {related.length > 0 && (
-        <section className="page" aria-labelledby="related-title">
-          <h2 id="related-title">Goes with it</h2>
+        <section className="width section" aria-labelledby="related-title">
+          <h2 id="related-title">{t.product.related}</h2>
           <div className="product-grid">
             {related.map((other) => (
               <ProductCard key={other.id} product={other} />

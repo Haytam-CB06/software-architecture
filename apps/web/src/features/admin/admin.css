@@ -1,8 +1,9 @@
 .admin {
   display: grid;
-  grid-template-columns: 208px minmax(0, 1fr);
+  grid-template-columns: 220px minmax(0, 1fr);
   min-height: 100vh;
-  font-size: 16px;
+  background: #f3faf5;
+  font-size: 15px;
 }
 .admin__side {
   position: sticky;
@@ -11,41 +12,59 @@
   flex-direction: column;
   gap: 24px;
   height: 100vh;
-  padding: 24px;
-  background: var(--leaf);
+  padding: 22px 14px;
+  overflow-y: auto;
+  background: var(--forest);
+  color: #fff;
+}
+.admin__side :focus-visible {
+  outline-color: #fff;
+}
+.admin__side .wordmark {
+  padding-inline: 12px;
+  font-size: 23px;
 }
 .admin__side nav {
   display: grid;
+  gap: 2px;
   margin-bottom: auto;
 }
 .admin__side nav a {
   padding: 9px 12px;
-  margin-inline: -12px;
-  border-radius: 4px;
-  font-weight: 600;
+  border-radius: 8px;
+  color: #fff;
   text-decoration: none;
 }
 .admin__side nav a:hover {
-  text-decoration: underline;
+  background: rgb(255 255 255 / 0.12);
 }
 .admin__side nav a.active {
-  background: var(--ink);
+  background: #c2e8cd;
+  color: var(--forest);
+}
+.admin__foot {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  padding-inline: 12px;
+}
+.admin__foot :is(a, .link) {
   color: #fff;
 }
 .admin__main {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 32px;
+  gap: 20px;
   align-content: start;
-  max-width: 1280px;
-  padding: 24px clamp(16px, 3vw, 48px) 64px;
+  max-width: 1320px;
+  padding: 24px clamp(16px, 2.4vw, 36px) 56px;
 }
 .admin h1 {
-  font-size: 32px;
+  font-size: 27px;
 }
 .admin h2 {
-  margin-bottom: 12px;
-  font-size: 20px;
+  margin-bottom: 10px;
+  font-size: 18px;
 }
 .admin__row {
   display: flex;
@@ -57,59 +76,80 @@
 .admin__two {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 32px 48px;
+  gap: 20px;
 }
-.admin :is(input, select, textarea, .button) {
+.admin :is(input:not([type='checkbox']), select, .button) {
   min-height: 40px;
 }
 .admin .button {
-  padding: 0 16px;
+  padding: 4px 16px;
 }
 .admin__search,
 .admin__pages,
 .inline,
+.confirm,
 div.actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 14px;
+  gap: 8px 12px;
+}
+.admin__search input {
+  width: 250px;
 }
 .admin__form {
-  width: min(100%, 460px);
+  width: min(100%, 480px);
 }
-td .link + .link {
-  margin-left: 14px;
+td.actions > * + * {
+  margin-inline-start: 14px;
+}
+.confirm {
+  display: inline-flex;
+  color: var(--problem);
+  font-weight: 600;
+}
+.confirm .link:first-of-type {
+  color: var(--problem);
 }
 .inline {
   flex-wrap: nowrap;
 }
 .inline input {
-  width: 160px;
-}
-.admin .wordmark {
-  font-size: 24px;
-  white-space: nowrap;
+  width: 150px;
 }
 
 .figures {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px 56px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
   margin: 0;
 }
-.figures dt {
-  color: var(--ink-soft);
+.figures div {
+  padding: 16px 18px;
+  border-radius: var(--round);
+  background: var(--green);
+  color: #fff;
+}
+.figures div:nth-child(2) {
+  background: #8fd3a3;
+  color: var(--ink);
+}
+.figures div:nth-child(3) {
+  background: #c2e8cd;
+  color: var(--ink);
 }
 .figures dd {
   margin: 0;
-  font-size: 34px;
-  font-stretch: 84%;
+  font-size: 30px;
   font-weight: 750;
-  line-height: 1.15;
+  line-height: 1.2;
 }
 
 .table {
   overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--round);
+  background: #fff;
 }
 .admin table {
   width: 100%;
@@ -117,17 +157,19 @@ td .link + .link {
   font-variant-numeric: tabular-nums;
 }
 .admin :is(th, td) {
-  padding: 9px 16px 9px 0;
+  padding: 9px 14px;
   border-bottom: 1px solid var(--line);
-  text-align: left;
+  text-align: start;
   vertical-align: middle;
   white-space: nowrap;
 }
+.admin tbody tr:last-child td {
+  border-bottom: 0;
+}
 .admin th {
-  border-color: var(--ink);
-  color: var(--ink-soft);
+  background: #d9f0e0;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 650;
 }
 .admin td.wide {
   min-width: 220px;
@@ -141,23 +183,33 @@ td .link + .link {
   display: block;
   width: 44px;
   height: 44px;
+  overflow: hidden;
+  border-radius: 6px;
 }
 .services {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 32px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
 }
-.services strong {
-  text-transform: capitalize;
+.services li {
+  display: grid;
+  padding: 12px 16px;
+  border-radius: var(--round);
+  background: #c2e8cd;
+}
+.services .is-down {
+  background: var(--problem);
+  color: #fff;
 }
 
 /* The chart: one bar per day */
 .chart {
   display: grid;
   gap: 8px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--round);
+  background: #fff;
 }
 .chart__value {
   min-height: 1.6em;
@@ -169,14 +221,13 @@ td .link + .link {
 .chart__plot {
   position: relative;
   display: flex;
-  height: 220px;
+  height: 200px;
   margin-top: 16px;
   border-bottom: 1px solid var(--ink);
 }
 .chart__line {
   position: absolute;
-  left: 0;
-  right: 0;
+  inset-inline: 0;
   border-bottom: 1px solid var(--line);
   color: var(--ink-soft);
   font-size: 13px;
@@ -195,10 +246,10 @@ td .link + .link {
   width: calc(100% - 2px);
   max-width: 24px;
   border-radius: 4px 4px 0 0;
-  background: var(--ink);
+  background: var(--green);
 }
 .chart__day.is-pointed {
-  background: var(--leaf);
+  background: var(--mint);
 }
 .chart__days {
   display: flex;
@@ -207,37 +258,50 @@ td .link + .link {
   font-size: 14px;
 }
 .chart summary {
-  padding: 8px 0;
-  cursor: pointer;
+  padding: 6px 0;
 }
 
 @media (max-width: 900px) {
   .admin {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
   }
   .admin__side {
     position: static;
     height: auto;
     gap: 12px;
-    padding: 16px;
+    padding: 14px 10px;
   }
-  .admin__side nav {
+  .admin__side nav,
+  .admin__foot {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 20px;
+    align-items: center;
+    gap: 2px 6px;
+    margin: 0;
   }
   .admin__side nav a {
-    margin: 0;
-    padding: 8px 0;
+    padding: 8px 10px;
   }
-  .admin__side nav a.active {
-    background: none;
-    color: inherit;
-    text-decoration: underline;
-    text-decoration-thickness: 3px;
-    text-underline-offset: 0.35em;
+  .admin__foot {
+    gap: 4px 18px;
   }
   .admin__two {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 560px) {
+  .figures {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .figures div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+  }
+  .figures dd {
+    font-size: 24px;
   }
 }

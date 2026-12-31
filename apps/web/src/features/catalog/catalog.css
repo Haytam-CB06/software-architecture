@@ -1,134 +1,131 @@
-.shelf-links {
+/* The top of the shop has the green of the open shelf. */
+.shop-head {
+  padding: clamp(20px, 2.6vw, 34px) 0;
+  background: var(--shelf);
+}
+.shop-head .width {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 28px;
-  margin-top: 20px;
-}
-.shelf-links a {
-  padding: 8px 0;
-  border-bottom: 3px solid transparent;
-  color: var(--ink-soft);
-  font-size: 1.15rem;
-  font-weight: 600;
-  text-decoration: none;
-}
-.shelf-links a:hover,
-.shelf-links a[aria-current] {
-  color: var(--ink);
-}
-.shelf-links a[aria-current] {
-  border-color: var(--ink);
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 24px;
 }
 .filters {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 28px;
-  margin: 20px 0 32px;
+  align-items: end;
+  gap: 12px 18px;
+  padding: 18px 0 22px;
 }
 .filters label {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-}
-.filters p {
-  margin-left: auto;
-  color: var(--ink-soft);
-}
-.product-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(24px, 3vw, 44px) var(--gap);
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 600;
 }
-.product-grid[aria-busy='true'] {
-  opacity: 0.55;
+.filters select {
+  min-width: 150px;
+  font-size: 16px;
 }
-h2 + .product-grid {
-  margin-top: 28px;
+.filters .filters__check {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 46px;
+  font-size: 16px;
+}
+.filters a {
+  margin-inline-start: auto;
+  line-height: 46px;
 }
 
 /* One product */
 .item {
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  gap: 24px clamp(32px, 5vw, 80px);
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 24px clamp(28px, 4vw, 64px);
   align-items: start;
 }
 .item__photo {
-  height: min(72vh, 680px);
+  height: clamp(320px, 38vw, 500px);
+  overflow: hidden;
+  border-radius: var(--round);
 }
 .item__text {
   display: grid;
-  gap: 18px;
+  gap: 14px;
   justify-items: start;
 }
-.item__text h1 {
-  font-size: clamp(32px, 3.6vw, 52px);
-}
 .item__text > p {
-  max-width: 44ch;
-  font-size: 1.1rem;
+  max-width: 50ch;
+  font-size: 1.08rem;
 }
-.item__text .item__stock {
-  color: var(--ink-soft);
-  font-size: 1rem;
+.item__stars {
+  text-decoration: none;
 }
+.item__stock,
 .item__buy {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 12px;
 }
 
 .reviews {
   display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
-  gap: 32px clamp(32px, 6vw, 96px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr);
+  gap: 28px clamp(28px, 4vw, 64px);
 }
 .reviews > div {
   display: grid;
-  gap: 18px;
+  gap: 14px;
   align-content: start;
+  justify-items: start;
+}
+.reviews > div > .form {
+  width: 100%;
 }
 .reviews ul {
   display: grid;
-  gap: 32px;
+  gap: 12px;
   align-content: start;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
-.reviews li > p:not(.reviews__head) {
-  max-width: 46ch;
-  margin: 4px 0;
-  font-size: 1.25rem;
-  line-height: 1.4;
+.reviews li {
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--round);
 }
 .reviews__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-bottom: 6px;
   color: var(--ink-soft);
+  font-size: 15px;
 }
 .reviews__head strong {
-  margin-right: 6px;
   color: var(--ink);
 }
 
-@media (max-width: 1023px) {
-  .product-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
 @media (max-width: 719px) {
-  .product-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .item,
   .reviews {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .item__photo {
-    height: 92vw;
+    height: 78vw;
   }
-  .shelf-links {
-    gap: 0 20px;
+  .filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .filters select {
+    min-width: 0;
+    width: 100%;
+  }
+  .filters a {
+    margin: 0;
+    line-height: 1.5;
   }
 }

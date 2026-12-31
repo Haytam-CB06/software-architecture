@@ -4,11 +4,12 @@ import { Link } from 'react-router'
 import { adminOrderAnalytics } from '../../api/admin'
 import { Status } from '../../components/Status'
 import { useAuth } from '../../hooks/useAuth'
-import { dateTime, lira } from '../../lib/format'
+import { useLang } from '../../hooks/useLang'
 import { DailyChart } from './DailyChart'
 import { Table } from './parts'
 
 export function Overview() {
+  const { t, lira, dateTime } = useLang()
   const { token } = useAuth()
   const [days, setDays] = useState(30)
   const { data, error, refetch } = useQuery({
@@ -25,28 +26,28 @@ export function Overview() {
     <>
       <dl className="figures">
         <div>
-          <dt>Sold so far</dt>
+          <dt>{t.admin.sold}</dt>
           <dd>{lira(summary.totalRevenue)}</dd>
         </div>
         <div>
-          <dt>Paid orders</dt>
+          <dt>{t.admin.paidOrders}</dt>
           <dd>{summary.totalOrders}</dd>
         </div>
         <div>
-          <dt>Customers who bought</dt>
+          <dt>{t.admin.buyers}</dt>
           <dd>{summary.uniqueUsers}</dd>
         </div>
       </dl>
 
       <section>
         <div className="admin__row">
-          <h2>Sold per day</h2>
+          <h2>{t.admin.perDay}</h2>
           <label>
-            Show{' '}
+            {t.admin.show}{' '}
             <select value={days} onChange={(event) => setDays(Number(event.target.value))}>
-              <option value={7}>last 7 days</option>
-              <option value={30}>last 30 days</option>
-              <option value={90}>last 90 days</option>
+              <option value={7}>{t.admin.lastDays(7)}</option>
+              <option value={30}>{t.admin.lastDays(30)}</option>
+              <option value={90}>{t.admin.lastDays(90)}</option>
             </select>
           </label>
         </div>
@@ -55,11 +56,13 @@ export function Overview() {
 
       <div className="admin__two">
         <section>
-          <h2>Best customers</h2>
-          <Table columns={['Customer', 'Orders', 'Total']}>
+          <h2>{t.admin.best}</h2>
+          <Table columns={[t.admin.customer, t.admin.orders, t.admin.total]}>
             {data.topUsers.map((user) => (
               <tr key={user.orderUserId}>
-                <td>{user.name ?? `Customer ${user.orderUserId}`}</td>
+                <td>
+                  <bdi>{user.name ?? t.admin.customerNo(user.orderUserId)}</bdi>
+                </td>
                 <td>{user.orders}</td>
                 <td>{lira(user.revenue)}</td>
               </tr>
@@ -67,8 +70,8 @@ export function Overview() {
           </Table>
         </section>
         <section>
-          <h2>Newest paid orders</h2>
-          <Table columns={['Order', 'When', 'Total']}>
+          <h2>{t.admin.newest}</h2>
+          <Table columns={[t.admin.order, t.admin.when, t.admin.total]}>
             {data.recent.slice(0, 5).map((order) => (
               <tr key={order.orderId}>
                 <td>

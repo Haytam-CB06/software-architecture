@@ -1,6 +1,6 @@
-import { lira } from '../lib/format'
+import { useLang } from '../hooks/useLang'
 
-/** The orange label. It is only ever used for a price, so a price is easy to spot. */
-export function PriceTag({ amount, size = 'small' }: { amount: number; size?: 'small' | 'large' }) {
-  return <span className={`price-tag price-tag--${size}`}>{lira(amount)}</span>
+export function PriceTag({ amount, large = false }: { amount: number; large?: boolean }) {
+  const { lira } = useLang()
+  return <strong className={large ? 'price price--large' : 'price'}>{lira(amount)}</strong>
 }

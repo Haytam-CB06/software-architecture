@@ -1,16 +1,18 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { createProduct, deleteProduct, fetchProductsPage, updateProduct, type Product } from '../../api/products'
+import { Problem } from '../../components/Problem'
 import { ProductPhoto } from '../../components/ProductPhoto'
 import { Status } from '../../components/Status'
 import { useAuth } from '../../hooks/useAuth'
-import { lira } from '../../lib/format'
+import { useLang } from '../../hooks/useLang'
 import { SHELF_ORDER } from '../../shop'
-import { pageParams, Pages, Problem, Search, Table, useAction } from './parts'
+import { ConfirmButton, pageParams, Pages, Search, Table, useAction } from './parts'
 
 const LISTS = ['admin-products', 'products', 'product']
 
 export function Products() {
+  const { t, say, lira, line } = useLang()
   const { token } = useAuth()
   const [q, setQ] = useState('')
   const [page, setPage] = useState(1)
@@ -32,44 +34,43 @@ export function Products() {
     <>
       <div className="admin__row">
         <Search
-          label="Find a product"
+          label={t.admin.findProduct}
           onSearch={(text) => {
             setQ(text)
             setPage(1)
           }}
         />
         <button type="button" className="button" onClick={() => setEditing('new')}>
-          New product
+          {t.admin.newProduct}
         </button>
       </div>
       <Problem error={remove.error} />
-      <Table columns={['Photo', 'Product', 'Shelf', 'Price', 'Stock', 'Change']}>
+      <Table columns={[t.admin.photo, t.admin.product, t.admin.shelf, t.admin.price, t.admin.stock, t.admin.change]}>
         {data.items.map((product) => (
-          <tr key={product.id}>
+          <tr key={product.id} data-shelf={product.category}>
             <td>
               <span className="table__photo">
                 <ProductPhoto product={product} />
               </span>
             </td>
-            <td className="wide">{product.name}</td>
-            <td>{product.category}</td>
+            <td className="wide">
+              {say(product.name)}
+              {say(product.name) !== product.name && <small><bdi>{product.name}</bdi></small>}
+            </td>
+            <td>{product.category && say(product.category)}</td>
             <td>{lira(product.price)}</td>
             <td className={product.stock <= 10 ? 'problem' : undefined}>
-              {product.stock}
-              {product.stock <= 10 && (product.stock === 0 ? ', sold out' : ', low')}
+              {product.stock > 10 ? product.stock : line(String(product.stock), product.stock === 0 ? t.product.soldOut : t.admin.low)}
             </td>
             <td className="actions">
-              <button type="button" className="link" aria-label={`Edit ${product.name}`} onClick={() => setEditing(product)}>
-                Edit
+              <button type="button" className="link" aria-label={t.admin.editNamed(say(product.name))} onClick={() => setEditing(product)}>
+                {t.admin.edit}
               </button>
-              <button
-                type="button"
-                className="link"
-                aria-label={`Delete ${product.name}`}
-                onClick={() => window.confirm(`Delete “${product.name}” from the shop?`) && remove.mutate(product.id)}
-              >
-                Delete
-              </button>
+              <ConfirmButton
+                label={t.common.delete}
+                name={t.admin.deleteNamed(say(product.name))}
+                onYes={() => remove.mutate(product.id)}
+              />
             </td>
           </tr>
         ))}
@@ -80,6 +81,7 @@ export function Products() {
 }
 
 function ProductForm({ product, onClose }: { product: Product | null; onClose: () => void }) {
+  const { t, say } = useLang()
   const { token } = useAuth()
   const [form, setForm] = useState({
     name: product?.name ?? '',
@@ -108,48 +110,51 @@ function ProductForm({ product, onClose }: { product: Product | null; onClose: (
   })
   return (
     <form
-      className="form admin__form"
+      className="panel form admin__form"
       onSubmit={(event: FormEvent) => {
         event.preventDefault()
         save.mutate(undefined)
       }}
     >
-      <h2>{product ? `Edit ${product.name}` : 'New product'}</h2>
+      <h2>{product ? t.admin.editNamed(product.name) : t.admin.newProduct}</h2>
+      <p className="hint">{t.admin.english}</p>
       <label>
-        Name
+        {t.common.name}
         <input required maxLength={255} {...field('name')} />
       </label>
       <label>
-        Description
+        {t.admin.description}
         <textarea rows={3} maxLength={1024} {...field('description')} />
       </label>
       <label>
-        Shelf
+        {t.admin.shelf}
         <select {...field('category')}>
           {[...new Set([...SHELF_ORDER, form.category])].map((name) => (
-            <option key={name}>{name}</option>
+            <option key={name} value={name}>
+              {say(name)}
+            </option>
           ))}
         </select>
       </label>
       <label>
-        Price in ₺
+        {t.admin.priceIn}
         <input required type="number" min="0.01" step="0.01" {...field('price')} />
       </label>
       <label>
-        In stock
+        {t.admin.inStock}
         <input required type="number" min="0" step="1" {...field('stock')} />
       </label>
       <label>
-        Photo address
+        {t.admin.photoAddress}
         <input maxLength={512} placeholder="/products/kettle.webp" {...field('image_url')} />
       </label>
       <Problem error={save.error} />
       <div className="actions">
         <button type="submit" className="button" disabled={save.isPending}>
-          Save
+          {t.common.save}
         </button>
         <button type="button" className="button button--quiet" onClick={onClose}>
-          Cancel
+          {t.admin.cancel}
         </button>
       </div>
     </form>

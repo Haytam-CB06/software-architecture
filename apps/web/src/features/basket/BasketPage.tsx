@@ -1,19 +1,20 @@
-import { X } from '@phosphor-icons/react'
+import { Trash } from '@phosphor-icons/react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { errorText } from '../../api/client'
 import { createOrder } from '../../api/orders'
+import { Problem } from '../../components/Problem'
 import { ProductPhoto } from '../../components/ProductPhoto'
 import { Quantity } from '../../components/Quantity'
 import { Title } from '../../components/Title'
 import { useAuth } from '../../hooks/useAuth'
 import { useCart } from '../../hooks/useCart'
+import { useLang } from '../../hooks/useLang'
 import { useAllProducts } from '../../hooks/useProducts'
-import { lira, things } from '../../lib/format'
 import './basket.css'
 
 export function BasketPage() {
+  const { t, say, lira, line } = useLang()
   const { user, token } = useAuth()
   const cart = useCart()
   const { data: current } = useAllProducts()
@@ -44,13 +45,18 @@ export function BasketPage() {
 
   if (lines.length === 0) {
     return (
-      <section className="page page--short">
-        <Title>Basket</Title>
-        <h1>Your basket is empty.</h1>
-        <p>The move-in list on the first page is a quick way to fill it.</p>
-        <Link className="button" to="/">
-          Open the list
-        </Link>
+      <section className="page empty">
+        <Title>{t.basket.title}</Title>
+        <h1>{t.basket.empty}</h1>
+        <p>{t.basket.emptyText}</p>
+        <div className="buttons">
+          <Link className="button" to="/shop">
+            {t.home.see}
+          </Link>
+          <Link className="button button--quiet" to="/#move-in">
+            {t.home.list}
+          </Link>
+        </div>
       </section>
     )
   }
@@ -62,79 +68,80 @@ export function BasketPage() {
 
   return (
     <section className="page basket">
-      <Title>Basket</Title>
-      <h1>Basket</h1>
+      <Title>{t.basket.title}</Title>
+      <h1>{t.basket.title}</h1>
       <ul className="basket__lines">
         {lines.map(({ product, quantity, gone, tooMany }) => (
-          <li key={product.id}>
+          <li key={product.id} data-shelf={product.category}>
             <Link className="basket__photo" to={`/product/${product.id}`} aria-hidden="true" tabIndex={-1}>
               <ProductPhoto product={product} />
             </Link>
             <div className="basket__name">
-              <Link to={`/product/${product.id}`}>{product.name}</Link>
-              <p>{lira(product.price)} each</p>
-              {gone && <p className="problem">No longer for sale. Remove it to order the rest.</p>}
+              <Link to={`/product/${product.id}`}>{say(product.name)}</Link>
+              <p>{t.basket.each(lira(product.price))}</p>
+              {gone && <p className="problem">{t.basket.gone}</p>}
               {tooMany && (
-                <p className="problem">{product.stock === 0 ? 'Sold out.' : `Only ${product.stock} left.`}</p>
+                <p className="problem">{product.stock === 0 ? t.product.soldOut : t.product.left(product.stock)}</p>
               )}
             </div>
             <Quantity
               value={quantity}
               max={product.stock}
-              name={product.name}
+              name={say(product.name)}
               onChange={(value) => cart.setQuantity(product.id, value)}
             />
             <strong className="basket__sum">{lira(product.price * quantity)}</strong>
             <button
               type="button"
               className="basket__remove"
-              aria-label={`Remove ${product.name}`}
+              aria-label={t.basket.removeNamed(say(product.name))}
               onClick={() => cart.removeFromCart(product.id)}
             >
-              <X weight="bold" />
+              <Trash aria-hidden="true" />
             </button>
           </li>
         ))}
       </ul>
 
-      <form className="basket__order form" onSubmit={submit}>
+      <form className="panel form" onSubmit={submit}>
+        <h2>{t.basket.summary}</h2>
         <p className="basket__total">
-          <strong>{lira(total)}</strong> for {things(cart.count)}
+          <span>
+            {line(t.basket.total, t.common.things(cart.count))}
+          </span>
+          <strong>{lira(total)}</strong>
         </p>
         {user ? (
           <>
             <label>
-              Delivery address
+              {t.basket.address}
               <textarea
                 required
                 rows={3}
                 maxLength={500}
+                dir="auto"
                 autoComplete="street-address"
-                placeholder="Dorm, room, street"
+                placeholder={t.basket.addressHint}
                 value={address}
                 onChange={(event) => setAddress(event.target.value)}
               />
             </label>
             <label>
-              Promo code, if you have one
+              {t.basket.code}
               <input value={code} maxLength={32} autoCapitalize="characters" onChange={(event) => setCode(event.target.value)} />
             </label>
-            {order.error && (
-              <p className="problem" role="alert">
-                {errorText(order.error)}
-              </p>
-            )}
+            <Problem error={order.error} />
             <button type="submit" className="button" disabled={blocked || order.isPending}>
-              {order.isPending ? 'Placing your order…' : 'Place order'}
+              {order.isPending ? t.basket.placing : t.basket.place}
             </button>
-            <p className="hint">You see the final price with your discount before you pay.</p>
+            <p className="hint">{t.basket.hint}</p>
           </>
         ) : (
           <>
             <Link className="button" to="/sign-in?next=/basket">
-              Sign in to order
+              {t.basket.signIn}
             </Link>
-            <p className="hint">Your basket stays as it is.</p>
+            <p className="hint">{t.basket.signInHint}</p>
           </>
         )}
       </form>

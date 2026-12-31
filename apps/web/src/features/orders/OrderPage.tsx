@@ -1,28 +1,21 @@
+import { Check } from '@phosphor-icons/react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { errorText } from '../../api/client'
 import { cancelOrder, confirmPayment, createPaymentIntent, type OrderResponse } from '../../api/orders'
 import { NotFound } from '../../components/NotFound'
+import { Problem } from '../../components/Problem'
 import { ProductPhoto } from '../../components/ProductPhoto'
 import { Status } from '../../components/Status'
 import { Title } from '../../components/Title'
 import { useAuth } from '../../hooks/useAuth'
+import { useLang } from '../../hooks/useLang'
 import { useMyOrders } from '../../hooks/useOrders'
 import { useAllProducts } from '../../hooks/useProducts'
-import { dateTime, lira } from '../../lib/format'
-import { statusName } from '../../lib/orderStatus'
 import './orders.css'
 
-const HEADINGS: Record<string, string> = {
-  PENDING: 'Almost done. Pay, and we send it.',
-  PAID: 'Paid. We are packing it.',
-  SHIPPED: 'It is on the way.',
-  COMPLETED: 'Delivered.',
-  CANCELLED: 'This order was cancelled.',
-}
-
 export function OrderPage() {
+  const { t, say, lira, dateTime } = useLang()
   const id = Number(useParams().id)
   const { data: orders, error, refetch } = useMyOrders()
   const { data: products } = useAllProducts()
@@ -32,43 +25,48 @@ export function OrderPage() {
   if (!order) return <NotFound what="order" />
 
   const steps: [string, string | null | undefined][] = [
-    ['Ordered', order.createdAt],
-    ['Paid', order.paidAt],
-    ['On the way', order.shippedAt],
-    ['Delivered', order.deliveredAt],
+    [t.order.ordered, order.createdAt],
+    [t.order.paid, order.paidAt],
+    [t.order.shipped, order.shippedAt],
+    [t.order.delivered, order.deliveredAt],
   ]
   return (
     <div className="order">
-      <Title>{`Order ${order.id}`}</Title>
-      <p>Order {order.id}</p>
-      <h2>{HEADINGS[order.status] ?? statusName(order.status)}</h2>
+      <Title>{t.common.order(order.id)}</Title>
+      <div>
+        <p className="hint">{t.common.order(order.id)}</p>
+        <h1>{t.order.headings[order.status] ?? order.status}</h1>
+      </div>
       {order.status !== 'CANCELLED' && (
         <ol className="order__steps">
           {steps.map(([name, at]) => (
             <li key={name} className={at ? 'is-done' : undefined}>
+              <i aria-hidden="true">{at && <Check weight="bold" />}</i>
               <strong>{name}</strong>
-              <span>{at ? dateTime(at) : 'Not yet'}</span>
+              <span>{at ? dateTime(at) : t.order.notYet}</span>
             </li>
           ))}
         </ol>
       )}
       {order.status === 'PENDING' && (
-        <>
+        <div className="panel">
           <Payment order={order} />
           <Cancel order={order} />
-        </>
+        </div>
       )}
-      {order.shipmentTrackingId && <p>Tracking number: {order.shipmentTrackingId}</p>}
+      {order.shipmentTrackingId && <p>{t.order.tracking(order.shipmentTrackingId)}</p>}
       <ul className="order__items">
         {order.items.map((item) => {
           const product = products?.find((candidate) => candidate.id === item.productId)
           return (
-            <li key={item.id}>
+            <li key={item.id} data-shelf={product?.category}>
               <span className="order__photo">{product && <ProductPhoto product={product} />}</span>
               <span>
-                {product ? <Link to={`/product/${product.id}`}>{product.name}</Link> : `Product ${item.productId}, no longer sold`}
+                {product ? <Link to={`/product/${product.id}`}>{say(product.name)}</Link> : t.common.noLongerSold(item.productId)}
                 <br />
-                {item.quantity} × {lira(item.unitPrice)}
+                <span className="hint">
+                  {item.quantity} × {lira(item.unitPrice)}
+                </span>
               </span>
               <strong>{lira(item.quantity * item.unitPrice)}</strong>
             </li>
@@ -78,18 +76,20 @@ export function OrderPage() {
       <dl className="order__totals">
         {Boolean(order.discountAmount) && (
           <div>
-            <dt>Discount with {order.couponCode}</dt>
+            <dt>{t.order.discount(order.couponCode ?? '')}</dt>
             <dd>−{lira(order.discountAmount!)}</dd>
           </div>
         )}
-        <div>
-          <dt>Total</dt>
+        <div className="order__total">
+          <dt>{t.order.total}</dt>
           <dd>{lira(order.totalAmount)}</dd>
         </div>
         {order.shippingAddress && (
           <div>
-            <dt>Goes to</dt>
-            <dd>{order.shippingAddress}</dd>
+            <dt>{t.order.goesTo}</dt>
+            <dd>
+              <bdi>{order.shippingAddress}</bdi>
+            </dd>
           </div>
         )}
       </dl>
@@ -99,6 +99,7 @@ export function OrderPage() {
 
 /** Two steps, like a real payment provider: start the payment, then confirm it. */
 function Payment({ order }: { order: OrderResponse }) {
+  const { t, lira } = useLang()
   const { token } = useAuth()
   const queries = useQueryClient()
   const pay = useMutation({
@@ -109,22 +110,19 @@ function Payment({ order }: { order: OrderResponse }) {
     onSuccess: () => queries.invalidateQueries({ queryKey: ['orders'] }),
   })
   return (
-    <div className="order__pay">
+    <>
       <button type="button" className="button" disabled={pay.isPending} onClick={() => pay.mutate()}>
-        {pay.isPending ? 'Paying…' : `Pay ${lira(order.totalAmount)}`}
+        {pay.isPending ? t.order.paying : t.order.pay(lira(order.totalAmount))}
       </button>
-      <p className="hint">This is a student project. No card is asked and no money moves.</p>
-      {pay.error && (
-        <p className="problem" role="alert">
-          {errorText(pay.error)}
-        </p>
-      )}
-    </div>
+      <p className="hint">{t.order.pretend}</p>
+      <Problem error={pay.error} />
+    </>
   )
 }
 
 /** Only before payment. Asks once more, because a cancelled order cannot be opened again. */
 function Cancel({ order }: { order: OrderResponse }) {
+  const { t } = useLang()
   const { token } = useAuth()
   const queries = useQueryClient()
   const [asking, setAsking] = useState(false)
@@ -135,24 +133,22 @@ function Cancel({ order }: { order: OrderResponse }) {
   if (!asking) {
     return (
       <button type="button" className="link" onClick={() => setAsking(true)}>
-        Cancel this order
+        {t.order.cancel}
       </button>
     )
   }
   return (
-    <div className="order__cancel">
-      <p>Cancel the whole order? You cannot take this back.</p>
-      <button type="button" className="button button--quiet" disabled={cancel.isPending} onClick={() => cancel.mutate()}>
-        {cancel.isPending ? 'Cancelling…' : 'Yes, cancel it'}
-      </button>
-      <button type="button" className="link" onClick={() => setAsking(false)}>
-        Keep it
-      </button>
-      {cancel.error && (
-        <p className="problem" role="alert">
-          {errorText(cancel.error)}
-        </p>
-      )}
-    </div>
+    <>
+      <p>{t.order.cancelAsk}</p>
+      <div className="buttons">
+        <button type="button" className="button button--quiet" disabled={cancel.isPending} onClick={() => cancel.mutate()}>
+          {t.order.cancelYes}
+        </button>
+        <button type="button" className="link" onClick={() => setAsking(false)}>
+          {t.order.keep}
+        </button>
+      </div>
+      <Problem error={cancel.error} />
+    </>
   )
 }

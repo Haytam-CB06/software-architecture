@@ -1,15 +1,17 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { adminCreatePromotion, adminDeletePromotion, adminListPromotions, adminTogglePromotion } from '../../api/admin'
+import { Problem } from '../../components/Problem'
 import { Status } from '../../components/Status'
 import { useAuth } from '../../hooks/useAuth'
-import { lira } from '../../lib/format'
+import { useLang } from '../../hooks/useLang'
 import { SHELF_ORDER } from '../../shop'
-import { Problem, Table, useAction } from './parts'
+import { ConfirmButton, Table, useAction } from './parts'
 
 const EMPTY = { code: '', percent: '', min: '', uses: '', shelf: '' }
 
 export function PromoCodes() {
+  const { t, say, lira } = useLang()
   const { token } = useAuth()
   const [form, setForm] = useState(EMPTY)
   const { data, error, refetch } = useQuery({
@@ -44,71 +46,70 @@ export function PromoCodes() {
   return (
     <>
       <Problem error={toggle.error ?? remove.error} />
-      <Table columns={['Code', 'Discount', 'Works for', 'From', 'Used', 'State', 'Change']}>
+      <Table columns={[t.admin.code, t.admin.discount, t.admin.worksFor, t.admin.from, t.admin.used, t.admin.state, t.admin.change]}>
         {data.map((promo) => (
           <tr key={promo.code}>
             <td>
               <strong>{promo.code}</strong>
             </td>
             <td>{Math.round(promo.percentOff * 100)}%</td>
-            <td>{promo.categoryScope ?? 'Everything'}</td>
-            <td>{promo.minBasketAmount ? lira(promo.minBasketAmount) : 'Any amount'}</td>
+            <td>{promo.categoryScope ? say(promo.categoryScope) : t.common.all}</td>
+            <td>{promo.minBasketAmount ? lira(promo.minBasketAmount) : t.admin.anyAmount}</td>
+            <td>{promo.maxUses ? t.admin.usedOf(promo.usedCount, promo.maxUses) : promo.usedCount}</td>
             <td>
-              {promo.usedCount}
-              {promo.maxUses ? ` of ${promo.maxUses}` : ''}
+              <span className={promo.active ? 'badge badge--paid' : 'badge badge--cancelled'}>{promo.active ? t.admin.on : t.admin.off}</span>
             </td>
-            <td>{promo.active ? 'On' : 'Off'}</td>
             <td className="actions">
               <button type="button" className="link" onClick={() => toggle.mutate(promo.code)}>
-                {promo.active ? 'Switch off' : 'Switch on'}
+                {promo.active ? t.admin.switchOff : t.admin.switchOn}
               </button>
-              <button
-                type="button"
-                className="link"
-                onClick={() => window.confirm(`Delete ${promo.code}?`) && remove.mutate(promo.code)}
-              >
-                Delete
-              </button>
+              <ConfirmButton
+                label={t.common.delete}
+                name={t.admin.deleteNamed(promo.code)}
+                onYes={() => remove.mutate(promo.code)}
+              />
             </td>
           </tr>
         ))}
       </Table>
       <form
-        className="form admin__form"
+        className="panel form admin__form"
         onSubmit={(event: FormEvent) => {
           event.preventDefault()
           create.mutate(undefined)
         }}
       >
-        <h2>New code</h2>
+        <h2>{t.admin.newCode}</h2>
         <label>
-          Code
-          <input required minLength={3} maxLength={32} pattern="[A-Za-z0-9]+" title="Letters and numbers" {...field('code')} />
+          {t.admin.code}
+          <input required minLength={3} maxLength={32} pattern="[A-Za-z0-9]+" title={t.admin.lettersAndNumbers} {...field('code')} />
         </label>
         <label>
-          Discount in %
+          {t.admin.discountIn}
           <input required type="number" min="1" max="100" step="1" {...field('percent')} />
         </label>
         <label>
-          Works for
+          {t.admin.worksFor}
           <select {...field('shelf')}>
-            <option value="">Everything</option>
+            <option value="">{t.common.all}</option>
             {SHELF_ORDER.map((name) => (
-              <option key={name}>{name}</option>
+              <option key={name} value={name}>
+                {say(name)}
+              </option>
             ))}
           </select>
         </label>
         <label>
-          Smallest basket in ₺ (may stay empty)
+          {t.admin.smallest}
           <input type="number" min="0" step="1" {...field('min')} />
         </label>
         <label>
-          How many uses (empty means no limit)
+          {t.admin.uses}
           <input type="number" min="1" step="1" {...field('uses')} />
         </label>
         <Problem error={create.error} />
         <button type="submit" className="button" disabled={create.isPending}>
-          Add code
+          {t.admin.addCode}
         </button>
       </form>
     </>

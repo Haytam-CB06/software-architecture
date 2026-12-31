@@ -1,12 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
-import { errorText } from '../../api/client'
 import { createProductReview, fetchProductReviews, markReviewHelpful, type Product } from '../../api/products'
+import { Problem } from '../../components/Problem'
+import { Stars } from '../../components/Stars'
 import { useAuth } from '../../hooks/useAuth'
-import { date } from '../../lib/format'
+import { useLang } from '../../hooks/useLang'
 
 export function Reviews({ product }: { product: Product }) {
+  const { t, date, rating, line } = useLang()
   const queries = useQueryClient()
   const { data: reviews = [] } = useQuery({
     queryKey: ['reviews', product.id],
@@ -23,13 +25,13 @@ export function Reviews({ product }: { product: Product }) {
   })
 
   return (
-    <section className="page reviews" aria-labelledby="reviews-title">
+    <section className="width section reviews" id="reviews" aria-labelledby="reviews-title">
       <div>
-        <h2 id="reviews-title">Reviews</h2>
+        <h2 id="reviews-title">{t.reviews.title}</h2>
         <p>
           {product.rating_count
-            ? `${product.rating_avg?.toFixed(1)} out of 5, from ${product.rating_count} ${product.rating_count === 1 ? 'person' : 'people'}`
-            : 'Nobody has written about this yet.'}
+            ? line(t.common.stars(rating(product.rating_avg ?? 0)), t.reviews.from(product.rating_count))
+            : t.reviews.none}
         </p>
         <ReviewForm product={product} onSaved={refresh} />
       </div>
@@ -37,17 +39,26 @@ export function Reviews({ product }: { product: Product }) {
         {reviews.map((review) => (
           <li key={review.id}>
             <p className="reviews__head">
-              <strong>{review.author_name}</strong> {review.rating} out of 5, {date(review.created_at)}
-              {review.verified_purchase && ', bought it here'}
+              <strong>
+                <bdi>{review.author_name}</bdi>
+              </strong>
+              <Stars value={review.rating} />
+              <span>{date(review.created_at)}</span>
+              {review.verified_purchase && <span className="badge badge--paid">{t.reviews.bought}</span>}
             </p>
-            {review.comment && <p>{review.comment}</p>}
+            {/* Reviews stay in the language they were written in. */}
+            {review.comment && (
+              <p>
+                <bdi>{review.comment}</bdi>
+              </p>
+            )}
             <button
               type="button"
               className="link"
               disabled={review.has_voted || helpful.isPending}
               onClick={() => helpful.mutate(review.id)}
             >
-              {review.has_voted ? 'You found this helpful' : 'Helpful'}
+              {review.has_voted ? t.reviews.voted : t.reviews.helpful}
               {review.helpful_votes ? ` (${review.helpful_votes})` : ''}
             </button>
           </li>
@@ -58,6 +69,7 @@ export function Reviews({ product }: { product: Product }) {
 }
 
 function ReviewForm({ product, onSaved }: { product: Product; onSaved: () => Promise<unknown> }) {
+  const { t } = useLang()
   const { user, token } = useAuth()
   const [rating, setRating] = useState(5)
   const [comment, setComment] = useState('')
@@ -71,12 +83,12 @@ function ReviewForm({ product, onSaved }: { product: Product; onSaved: () => Pro
 
   if (!user) {
     return (
-      <p>
-        <Link to={`/sign-in?next=/product/${product.id}`}>Sign in</Link> to write a review.
-      </p>
+      <Link className="button button--quiet" to={`/sign-in?next=/product/${product.id}`}>
+        {t.reviews.signIn}
+      </Link>
     )
   }
-  if (send.isSuccess) return <p role="status">Thank you, your review is online.</p>
+  if (send.isSuccess) return <p role="status">{t.reviews.thanks}</p>
 
   function submit(event: FormEvent) {
     event.preventDefault()
@@ -85,22 +97,29 @@ function ReviewForm({ product, onSaved }: { product: Product; onSaved: () => Pro
   return (
     <form className="form" onSubmit={submit}>
       <label>
-        Your rating
+        {t.reviews.rating}
         <select value={rating} onChange={(event) => setRating(Number(event.target.value))}>
-          <option value={5}>5, very good</option>
-          <option value={4}>4, good</option>
-          <option value={3}>3, okay</option>
-          <option value={2}>2, not good</option>
-          <option value={1}>1, bad</option>
+          {[5, 4, 3, 2, 1].map((stars) => (
+            <option key={stars} value={stars}>
+              {t.reviews.ratings[stars]}
+            </option>
+          ))}
         </select>
       </label>
       <label>
-        What should others know?
-        <textarea required rows={3} maxLength={1000} value={comment} onChange={(event) => setComment(event.target.value)} />
+        {t.reviews.comment}
+        <textarea
+          required
+          rows={3}
+          maxLength={1000}
+          dir="auto"
+          value={comment}
+          onChange={(event) => setComment(event.target.value)}
+        />
       </label>
-      {send.error && <p className="problem" role="alert">{errorText(send.error)}</p>}
-      <button type="submit" className="button button--quiet" disabled={send.isPending}>
-        Send review
+      <Problem error={send.error} />
+      <button type="submit" className="button" disabled={send.isPending}>
+        {t.reviews.send}
       </button>
     </form>
   )

@@ -1,77 +1,124 @@
 .sign-in {
-  width: min(100%, 420px);
+  max-width: 460px;
+}
+.sign-in .button {
+  width: 100%;
 }
 .account {
   display: grid;
-  grid-template-columns: 180px minmax(0, 1fr);
-  gap: 32px clamp(32px, 5vw, 80px);
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 28px clamp(24px, 3.5vw, 52px);
   align-items: start;
 }
-.account h1 {
-  margin-bottom: 28px;
+.account__main > h1 {
+  margin-bottom: 18px;
+}
+.account__form {
+  max-width: 460px;
 }
 .account__nav {
   display: grid;
-  justify-items: start;
+  padding: 12px;
+  border-radius: var(--round);
+  background: var(--mint);
 }
-.account__nav a,
-.account__nav button {
-  display: inline-flex;
+.account__nav p {
+  display: grid;
+  padding: 4px 12px 10px;
+  overflow-wrap: anywhere;
+}
+.account__nav p span {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+.account__nav :is(a, button) {
+  display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
   min-height: 44px;
-  color: var(--ink-soft);
-  font-size: 1.15rem;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink);
   font-weight: 600;
   text-decoration: none;
 }
-.account__nav a:hover,
-.account__nav a.active {
-  color: var(--ink);
+.account__nav :is(a, button):hover {
+  background: #cdebd6;
 }
 .account__nav a.active {
-  text-decoration: underline;
-  text-decoration-thickness: 3px;
-  text-underline-offset: 0.35em;
+  background: var(--green);
+  color: #fff;
+}
+.account__nav a.active .count {
+  background: #fff;
+  color: var(--green-dark);
 }
 .rows {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: var(--round);
+  overflow: hidden;
+}
+.rows li + li {
+  border-top: 1px solid var(--line);
 }
 .rows a {
-  display: grid;
-  grid-template-columns: minmax(90px, 1fr) repeat(3, minmax(0, 1.2fr)) auto;
-  gap: 4px 20px;
-  padding: 16px 12px;
-  margin-inline: -12px;
+  display: flex;
+  align-items: center;
+  gap: 8px 20px;
+  padding: 13px 16px;
+  color: var(--ink);
+  font-weight: 400;
   text-decoration: none;
 }
 .rows a:hover {
-  background: var(--leaf);
+  background: var(--mint);
 }
-.rows__wide {
-  grid-column: span 3;
+.rows a > span:first-child {
+  flex: 1;
+  display: grid;
+}
+.rows__sum {
+  min-width: 90px;
+  text-align: end;
 }
 .product-grid--narrow {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
+.saved {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 4px;
+}
 @media (max-width: 860px) {
   .account {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .account__nav {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 22px;
+    padding: 8px;
   }
-  .rows a {
-    grid-template-columns: 1fr auto;
+  .account__nav p {
+    width: 100%;
   }
-  .rows__wide {
-    grid-column: 1 / -1;
+  .account__nav :is(a, button) {
+    padding: 0 12px;
   }
   .product-grid--narrow {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 480px) {
+  .rows a {
+    flex-wrap: wrap;
+  }
+  .rows a > span:first-child {
+    flex-basis: 100%;
+  }
+  .rows__sum {
+    margin-inline-start: auto;
   }
 }
