@@ -18,6 +18,7 @@ ELASTICSEARCH_URL = os.getenv("ELASTICSEARCH_URL", "http://localhost:9200").rstr
 INDEX = os.getenv("ELASTICSEARCH_INDEX", "products")
 MAX_RESULTS = 200
 CHECK_EVERY_SECONDS = 10
+CHECK_WHILE_DOWN_SECONDS = 2  # so search is back soon after Elasticsearch is
 
 _available = threading.Event()
 
@@ -132,6 +133,6 @@ def watch(session_factory) -> None:
                     _available.set()
             except Exception as error:  # the watcher must keep running whatever happens
                 logger.warning("search check failed: %s", error)
-            time.sleep(CHECK_EVERY_SECONDS)
+            time.sleep(CHECK_EVERY_SECONDS if is_available() else CHECK_WHILE_DOWN_SECONDS)
 
     threading.Thread(target=run, daemon=True).start()

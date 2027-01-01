@@ -122,6 +122,10 @@ services:
     # A fixed name, so waiting messages survive when the container is made again.
     hostname: rabbitmq
     volumes: [rabbitmq_data:/var/lib/rabbitmq]
+    healthcheck:
+      <<: *check
+      timeout: 10s
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
 
   elasticsearch:
     image: elasticsearch:8.11.0
@@ -130,6 +134,10 @@ services:
       xpack.security.enabled: "false"
       ES_JAVA_OPTS: "-Xms512m -Xmx512m"
     volumes: [elasticsearch_data:/usr/share/elasticsearch/data]
+    # Nobody depends on it, because the shop also works without search. But the start script waits for it.
+    healthcheck:
+      <<: *check
+      test: ["CMD-SHELL", "curl -sf 'http://127.0.0.1:9200/_cluster/health?wait_for_status=yellow&timeout=3s'"]
 
 volumes:
   mongodb_data:
