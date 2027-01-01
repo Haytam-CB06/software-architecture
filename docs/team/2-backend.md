@@ -5,11 +5,15 @@
 The gateway, the four services, and the messages between them.
 Folders: `apps/gateway`, `services`, `platform`.
 
+New to the project? Read [My Place explained in simple words](../PROJECT-EXPLAINED.md) first.
+
 ## In one minute
 
 Each service does one job and has its own data. They are written in different languages,
-because each team may choose its own (Ch 5, slide 19). They talk in two ways: by HTTP when
-the answer is needed now, and by message when it can wait.
+because each team may choose its own (Ch 5, slide 19). They talk in two ways:
+
+- **HTTP**, when the answer is needed now. Like a phone call: you ask and wait.
+- **Message**, when it can wait. Like a text message: you send it and go on.
 
 ```
                  +-----------+
@@ -31,6 +35,19 @@ the answer is needed now, and by message when it can wait.
 | orders | orders, pretend payment, delivery, promo codes | `services/orders/.../service/OrderService.java` |
 | insights | charts and the log of admin changes | `services/insights/src/events/orderEventConsumer.js` |
 
+## What we did, and why
+
+| What we did | Why | What it costs us |
+|---|---|---|
+| A gateway in front of everything | The login is checked in one place, not in four. | If it stops, the shop stops. |
+| The gateway looks up price and buyer itself | A customer can change what the browser sends. | One more question to catalog. |
+| `order.paid` is a message, not a call | Paying must work even when the charts are off. | The charts are a moment behind. |
+| insights is its own service | Counting orders must not slow down signing in. | One more program to run. |
+| All calls to services go through one function | Timeout, request number and circuit breaker are written once. | |
+| Saving an order may take 20 seconds, other calls 5 | Java is slow for its first order. Giving up too early could save an order the customer thinks has failed. | In the worst case the customer waits longer. |
+| Every program has a Dockerfile | It runs the same on every computer, and nobody installs Java or Python. | The first start downloads a lot. |
+| The start waits for search and messages too | Before, it said "ready" too early: typing mistakes were not found in the first seconds. | The start takes a little longer. |
+
 ## One order, step by step
 
 ```
@@ -46,8 +63,8 @@ the answer is needed now, and by message when it can wait.
    6. insights reads the message and the charts change
 ```
 
-Steps 1 to 4 are synchronous, because the customer waits for the answer. Steps 5 and 6 are
-asynchronous, because nobody waits for a chart.
+Steps 1 to 4 are **synchronous**: the customer waits for the answer. Steps 5 and 6 are
+**asynchronous**: nobody waits for a chart.
 
 In step 1 the gateway also asks accounts if the customer is still switched on. If accounts is
 off, the valid login is enough, so the shop can still sell.
@@ -57,6 +74,9 @@ promo code back, then the gateway asks catalog to put the stock back. orders loc
 two quick clicks cannot give the stock back twice.
 
 ## When something breaks
+
+A **tactic** is the course word for one small decision that makes a system better. These help the
+shop to stay open when a part fails.
 
 | What happens | What we do | Tactic in the course |
 |---|---|---|
@@ -138,7 +158,8 @@ Every request gets a number, `X-Request-Id`, and every service writes it down (e
 
 ## Known limits
 
-We left these out on purpose. It is better to say them than to have them found.
+Normal shopping works without problems. These are rare cases or things we left out on purpose,
+to keep the project small. It is better to say them than to have them found.
 
 - An order that is never paid keeps its stock until the customer or an admin cancels it.
 - A paid order cannot be cancelled, because giving money back is not built.

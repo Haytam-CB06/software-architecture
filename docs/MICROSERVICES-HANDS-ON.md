@@ -4,6 +4,9 @@ Test each service yourself, then break things on purpose and watch what happens.
 All commands are for **Windows PowerShell**. Chapter and slide numbers point to the
 *Software Architecture in Practice* slides of the course.
 
+Want to know what the parts are and why we built them? Read
+[My Place explained in simple words](PROJECT-EXPLAINED.md) first.
+
 ---
 
 ## 1. The big picture

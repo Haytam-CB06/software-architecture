@@ -69,6 +69,8 @@ Promo codes: `WELCOME10`, `SAVE20`, `STUDY15` (only for the Study shelf).
 
 ## Read more
 
+- **Start here:** [My Place explained in simple words](docs/PROJECT-EXPLAINED.md), with the reasons
+  for every decision
 - For the presentation: [frontend](docs/team/1-frontend.md), [backend](docs/team/2-backend.md),
   [database](docs/team/3-database.md)
 - Try each service yourself: [docs/MICROSERVICES-HANDS-ON.md](docs/MICROSERVICES-HANDS-ON.md)

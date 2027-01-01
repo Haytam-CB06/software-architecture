@@ -4,6 +4,8 @@
 
 What people see: the website of My Place. Folder: `apps/web`.
 
+New to the project? Read [My Place explained in simple words](../PROJECT-EXPLAINED.md) first.
+
 ## In one minute
 
 The website is one React program that runs in the browser. It holds no data of its own.
@@ -47,6 +49,20 @@ Start with `src/App.tsx`. It is 53 lines and shows every page with its address.
 | `src/hooks` | shared logic: who is signed in, the basket, saved products, orders |
 | `src/i18n` | all words of the website in English, Turkish and Arabic |
 | `src/api` | the only place that talks to the gateway |
+
+## What we did, and why
+
+| What we did | Why |
+|---|---|
+| The website talks only to the gateway | One address to remember. A service can move and the website does not notice. |
+| One folder for each topic | The old main file had 2,758 lines. Now you find the basket in `features/basket`. |
+| Every page has its own address | The Back button, reload and shared links work. |
+| TanStack Query loads the data | It remembers answers, so a page you saw before opens at once. |
+| Admin pages are loaded only for admins | Customers do not download pages they cannot open. |
+| A move-in list on the first page | A new student does not know what to search for. Ticking is quicker. |
+| "Sure?" before something is deleted | One wrong click must not delete a product. |
+| Our own small translation files | We have one list of sentences per language. A big library was not needed. |
+| Errors in normal words, with "Try again" | "Error 503" does not help a customer. |
 
 ## Where things are remembered
 

@@ -4,6 +4,8 @@
 
 Where the data lives, and why it is not all in one place.
 
+New to the project? Read [My Place explained in simple words](../PROJECT-EXPLAINED.md) first.
+
 ## In one minute
 
 There is not one big database. Each service owns its data, and nobody else may open it. This
@@ -32,6 +34,19 @@ each has its own database inside it.
 | **RabbitMQ** (queue) | keeps messages until somebody has read them |
 
 PostgreSQL could do the work of MySQL too. We have both to show that each service may choose.
+
+## What we did, and why
+
+| What we did | Why | What it costs us |
+|---|---|---|
+| One database per service | Nobody can break the tables of somebody else. | No joins. The services have to ask each other. |
+| Lock the product row while stock is taken | Two people cannot buy the same last lamp. | The second one waits a very short time. |
+| Save order, lines and promo code in one **transaction** (all or nothing) | There is never half an order. | It works only inside one database. |
+| Copy the price into the order line | An old order must not change when the price changes. | The price is saved twice. |
+| Copy paid orders to insights | Charts can count without disturbing orders. | The copy is a moment behind. |
+| Promo codes in MySQL, no longer in memory | After a restart the shop still knows how often a code was used. | |
+| Save only a scrambled password (**hash**) | Even somebody who sees the database cannot read it. | We cannot tell you your old password. |
+| Keep the data in Docker volumes | You can stop the shop and your orders are still there tomorrow. | `down -v` deletes them. |
 
 ## The tables
 
